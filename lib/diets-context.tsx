@@ -22,6 +22,7 @@ interface Diet {
   status: "active" | "completed"
   meals: Meal[]
   createdAt: string
+  templateId?: string
 }
 
 interface DietsContextType {
@@ -30,6 +31,9 @@ interface DietsContextType {
   addDiet: (data: Omit<Diet, "id" | "createdAt">) => void
   updateDiet: (id: string, data: Partial<Diet>) => void
   deleteDiet: (id: string) => void
+  getCatalogDiets: () => Diet[]
+  getDietsByPatient: (patientId: string) => Diet[]
+  assignDietToPatient: (templateId: string, patientId: string) => void
 }
 
 const DietsContext = createContext<DietsContextType | undefined>(undefined)
@@ -70,8 +74,37 @@ export function DietsProvider({ children }: { children: ReactNode }) {
     saveDiets(filteredDiets)
   }
 
+  const getCatalogDiets = () => diets.filter((d) => !d.patientId)
+
+  const getDietsByPatient = (patientId: string) => diets.filter((d) => d.patientId === patientId)
+
+  const assignDietToPatient = (templateId: string, patientId: string) => {
+    const template = diets.find((d) => d.id === templateId)
+    if (!template) return
+    const assignedDiet: Diet = {
+      ...template,
+      id: Date.now().toString(),
+      patientId,
+      templateId: template.id,
+      status: "active",
+      createdAt: new Date().toISOString(),
+    }
+    saveDiets([...diets, assignedDiet])
+  }
+
   return (
-    <DietsContext.Provider value={{ diets, loading, addDiet, updateDiet, deleteDiet }}>
+    <DietsContext.Provider
+      value={{
+        diets,
+        loading,
+        addDiet,
+        updateDiet,
+        deleteDiet,
+        getCatalogDiets,
+        getDietsByPatient,
+        assignDietToPatient,
+      }}
+    >
       {children}
     </DietsContext.Provider>
   )

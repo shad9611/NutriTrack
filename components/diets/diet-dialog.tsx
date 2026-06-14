@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
-import { UserPlus, BookOpen } from "lucide-react"
+import { UserPlus, BookOpen, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 
@@ -104,14 +104,6 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
       toast({
         title: "Error",
         description: "El nombre del plan es requerido",
-        variant: "destructive",
-      })
-      return false
-    }
-    if (!formData.patientId) {
-      toast({
-        title: "Error",
-        description: "Debe seleccionar un paciente",
         variant: "destructive",
       })
       return false
@@ -257,14 +249,14 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="patientId">Paciente *</Label>
+                <Label htmlFor="patientId">Paciente (opcional)</Label>
                 <div className="flex gap-2">
                   <Select
                     value={formData.patientId}
                     onValueChange={(value) => setFormData({ ...formData, patientId: value })}
                   >
-                    <SelectTrigger id="patientId">
-                      <SelectValue placeholder="Seleccionar paciente" />
+                    <SelectTrigger id="patientId" className="flex-1 min-w-0">
+                      <SelectValue placeholder="Sin asignar (catálogo)" />
                     </SelectTrigger>
                     <SelectContent>
                       {patients.map((patient) => (
@@ -274,15 +266,29 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                       ))}
                     </SelectContent>
                   </Select>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={handleAddNewPatient}
-                    title="Agregar nuevo paciente"
-                  >
-                    <UserPlus className="h-4 w-4" />
-                  </Button>
+                  {formData.patientId ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="shrink-0 bg-transparent"
+                      onClick={() => setFormData({ ...formData, patientId: "" })}
+                      title="Quitar paciente"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="shrink-0 bg-transparent"
+                      onClick={handleAddNewPatient}
+                      title="Agregar nuevo paciente"
+                    >
+                      <UserPlus className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
 
