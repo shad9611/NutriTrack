@@ -51,11 +51,21 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
 
   const [meals, setMeals] = useState<Meal[]>([
     { time: "08:00", name: "Desayuno", foods: "", calories: "", notes: "" },
+    { time: "11:00", name: "Colación Matutina", foods: "", calories: "", notes: "" },
     { time: "13:00", name: "Almuerzo", foods: "", calories: "", notes: "" },
+    { time: "17:00", name: "Colación Vespertina", foods: "", calories: "", notes: "" },
     { time: "20:00", name: "Cena", foods: "", calories: "", notes: "" },
   ])
 
   const [selectingMealFor, setSelectingMealFor] = useState<number | null>(null)
+
+  const mealPresets = [
+    { time: "08:00", name: "Desayuno" },
+    { time: "11:00", name: "Colación Matutina" },
+    { time: "13:00", name: "Almuerzo" },
+    { time: "17:00", name: "Colación Vespertina" },
+    { time: "20:00", name: "Cena" },
+  ]
 
   useEffect(() => {
     if (editingDiet && open) {
@@ -76,6 +86,10 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
 
   const handleAddMeal = () => {
     setMeals([...meals, { time: "", name: "", foods: "", calories: "", notes: "" }])
+  }
+
+  const handleAddPresetMeal = (preset: { time: string; name: string }) => {
+    setMeals([...meals, { time: preset.time, name: preset.name, foods: "", calories: "", notes: "" }])
   }
 
   const handleRemoveMeal = (index: number) => {
@@ -192,7 +206,9 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
     })
     setMeals([
       { time: "08:00", name: "Desayuno", foods: "", calories: "", notes: "" },
+      { time: "11:00", name: "Colación Matutina", foods: "", calories: "", notes: "" },
       { time: "13:00", name: "Almuerzo", foods: "", calories: "", notes: "" },
+      { time: "17:00", name: "Colación Vespertina", foods: "", calories: "", notes: "" },
       { time: "20:00", name: "Cena", foods: "", calories: "", notes: "" },
     ])
     setSelectingMealFor(null)
@@ -430,10 +446,30 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
               ))}
             </div>
 
-            <Button variant="outline" onClick={handleAddMeal} className="w-full bg-transparent">
-              <Plus className="h-4 w-4 mr-2" />
-              Agregar Comida
-            </Button>
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <Label className="text-sm text-muted-foreground">Agregar comida rápida</Label>
+                <div className="flex flex-wrap gap-2">
+                  {mealPresets.map((preset) => (
+                    <Button
+                      key={preset.name}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleAddPresetMeal(preset)}
+                      className="bg-transparent"
+                    >
+                      <Plus className="h-3.5 w-3.5 mr-1.5" />
+                      {preset.name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <Button variant="outline" onClick={handleAddMeal} className="w-full bg-transparent">
+                <Plus className="h-4 w-4 mr-2" />
+                Agregar Comida Personalizada
+              </Button>
+            </div>
 
             <div className="flex justify-between pt-4">
               <Button variant="outline" onClick={() => setStep(1)}>
