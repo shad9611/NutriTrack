@@ -12,9 +12,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
-import { Plus, Trash2, UserPlus, BookOpen } from "lucide-react"
+import { UserPlus, BookOpen, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
+import { FieldError, errorFieldClass } from "@/components/ui/field-error"
+import { cn } from "@/lib/utils"
 
 interface DietDialogProps {
   open: boolean
@@ -51,7 +53,9 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
 
   const [meals, setMeals] = useState<Meal[]>([
     { time: "08:00", name: "Desayuno", foods: "", calories: "", notes: "" },
+    { time: "11:00", name: "Colación Matutina", foods: "", calories: "", notes: "" },
     { time: "13:00", name: "Almuerzo", foods: "", calories: "", notes: "" },
+    { time: "17:00", name: "Colación Vespertina", foods: "", calories: "", notes: "" },
     { time: "20:00", name: "Cena", foods: "", calories: "", notes: "" },
   ])
 
@@ -73,14 +77,6 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
       setStep(1)
     }
   }, [editingDiet, open])
-
-  const handleAddMeal = () => {
-    setMeals([...meals, { time: "", name: "", foods: "", calories: "", notes: "" }])
-  }
-
-  const handleRemoveMeal = (index: number) => {
-    setMeals(meals.filter((_, i) => i !== index))
-  }
 
   const handleMealChange = (index: number, field: keyof Meal, value: string) => {
     const newMeals = [...meals]
@@ -110,14 +106,6 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
       toast({
         title: "Error",
         description: "El nombre del plan es requerido",
-        variant: "destructive",
-      })
-      return false
-    }
-    if (!formData.patientId) {
-      toast({
-        title: "Error",
-        description: "Debe seleccionar un paciente",
         variant: "destructive",
       })
       return false
@@ -192,7 +180,9 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
     })
     setMeals([
       { time: "08:00", name: "Desayuno", foods: "", calories: "", notes: "" },
+      { time: "11:00", name: "Colación Matutina", foods: "", calories: "", notes: "" },
       { time: "13:00", name: "Almuerzo", foods: "", calories: "", notes: "" },
+      { time: "17:00", name: "Colación Vespertina", foods: "", calories: "", notes: "" },
       { time: "20:00", name: "Cena", foods: "", calories: "", notes: "" },
     ])
     setSelectingMealFor(null)
@@ -261,14 +251,14 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="patientId">Paciente *</Label>
+                <Label htmlFor="patientId">Paciente (opcional)</Label>
                 <div className="flex gap-2">
                   <Select
                     value={formData.patientId}
                     onValueChange={(value) => setFormData({ ...formData, patientId: value })}
                   >
-                    <SelectTrigger id="patientId">
-                      <SelectValue placeholder="Seleccionar paciente" />
+                    <SelectTrigger id="patientId" className="flex-1 min-w-0">
+                      <SelectValue placeholder="Sin asignar (catálogo)" />
                     </SelectTrigger>
                     <SelectContent>
                       {patients.map((patient) => (
@@ -278,15 +268,29 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                       ))}
                     </SelectContent>
                   </Select>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={handleAddNewPatient}
-                    title="Agregar nuevo paciente"
-                  >
-                    <UserPlus className="h-4 w-4" />
-                  </Button>
+                  {formData.patientId ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="shrink-0 bg-transparent"
+                      onClick={() => setFormData({ ...formData, patientId: "" })}
+                      title="Quitar paciente"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="shrink-0 bg-transparent"
+                      onClick={handleAddNewPatient}
+                      title="Agregar nuevo paciente"
+                    >
+                      <UserPlus className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </div>
 
@@ -343,24 +347,17 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
               {meals.map((meal, index) => (
                 <Card key={index}>
                   <CardHeader className="flex flex-row items-center justify-between pb-3">
-                    <CardTitle className="text-base">Comida {index + 1}</CardTitle>
-                    <div className="flex gap-2">
-                      {formData.patientId && availableMeals.length > 0 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setSelectingMealFor(selectingMealFor === index ? null : index)}
-                          title="Cargar desde historial"
-                        >
-                          <BookOpen className="h-4 w-4" />
-                        </Button>
-                      )}
-                      {meals.length > 1 && (
-                        <Button variant="ghost" size="sm" onClick={() => handleRemoveMeal(index)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
+                    <CardTitle className="text-base">{meal.name}</CardTitle>
+                    {formData.patientId && availableMeals.length > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setSelectingMealFor(selectingMealFor === index ? null : index)}
+                        title="Cargar desde historial"
+                      >
+                        <BookOpen className="h-4 w-4" />
+                      </Button>
+                    )}
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {selectingMealFor === index && (
@@ -381,21 +378,13 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                       </div>
                     )}
 
-                    <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-2">
                         <Label>Hora</Label>
                         <Input
                           type="time"
                           value={meal.time}
                           onChange={(e) => handleMealChange(index, "time", e.target.value)}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Nombre</Label>
-                        <Input
-                          placeholder="Ej: Desayuno"
-                          value={meal.name}
-                          onChange={(e) => handleMealChange(index, "name", e.target.value)}
                         />
                       </div>
                       <div className="space-y-2">
@@ -429,11 +418,6 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                 </Card>
               ))}
             </div>
-
-            <Button variant="outline" onClick={handleAddMeal} className="w-full bg-transparent">
-              <Plus className="h-4 w-4 mr-2" />
-              Agregar Comida
-            </Button>
 
             <div className="flex justify-between pt-4">
               <Button variant="outline" onClick={() => setStep(1)}>

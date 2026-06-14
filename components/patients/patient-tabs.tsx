@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ProgressDialog } from '@/components/reports/progress-dialog'
+import { PatientDietTab } from '@/components/patients/patient-diet-tab'
 import { useProgress } from '@/lib/progress-context'
 import { Plus, TrendingUp, Calendar } from 'lucide-react'
 
@@ -143,16 +144,7 @@ export function PatientTabs({ patient }: PatientTabsProps) {
         </TabsContent>
 
         <TabsContent value="diet">
-          <Card>
-            <CardHeader>
-              <CardTitle>Plan Alimenticio Actual</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-center text-muted-foreground py-8">
-                No hay un plan alimenticio asignado
-              </p>
-            </CardContent>
-          </Card>
+          <PatientDietTab patient={patient} />
         </TabsContent>
 
         <TabsContent value="history">
