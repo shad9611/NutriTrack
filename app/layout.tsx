@@ -1,21 +1,26 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
-import { Analytics } from "@vercel/analytics/next"
-import { AuthProvider } from "@/lib/auth-context"
-import { PatientsProvider } from "@/lib/patients-context"
-import { DietsProvider } from "@/lib/diets-context"
-import { ProgressProvider } from "@/lib/progress-context"
-import { MealHistoryProvider } from "@/lib/meal-history-context"
-import { ThemeProvider } from "@/lib/theme-context"
-import "./globals.css"
+import { AuthProvider } from "@/lib/auth-context";
+import { DietsProvider } from "@/lib/diets-context";
+import { MealHistoryProvider } from "@/lib/meal-history-context";
+import { PatientsProvider } from "@/lib/patients-context";
+import { ProgressProvider } from "@/lib/progress-context";
+import { ThemeProvider } from "@/lib/theme-context";
+import { Analytics } from "@vercel/analytics/next";
+import type { Metadata } from "next";
+import type React from "react";
+import "./globals.css";
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+import { Nunito } from "next/font/google";
+
+const nunito = Nunito({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  weight: ["400", "500", "600", "700"],
+});
 
 export const metadata: Metadata = {
   title: "NutriTrack - Sistema de Seguimiento Nutricional",
-  description: "Plataforma profesional para nutricionistas para gestionar pacientes y planes alimenticios",
+  description:
+    "Plataforma profesional para nutricionistas para gestionar pacientes y planes alimenticios",
   generator: "v0.app",
   icons: {
     icon: [
@@ -34,16 +39,16 @@ export const metadata: Metadata = {
     ],
     apple: "/apple-icon.png",
   },
-}
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body className={`font-sans antialiased`}>
+    <html lang="es" className={nunito.variable}>
+      <body className="font-sans">
         <ThemeProvider>
           <AuthProvider>
             <PatientsProvider>
@@ -58,5 +63,5 @@ export default function RootLayout({
         <Analytics />
       </body>
     </html>
-  )
+  );
 }

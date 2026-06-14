@@ -1,5 +1,5 @@
 {
-  "name": "my-v0-project",
+  "name": "NutriTrack",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -44,6 +44,7 @@
     "cmdk": "1.0.4",
     "date-fns": "4.1.0",
     "embla-carousel-react": "8.5.1",
+    "geist": "^1.7.2",
     "input-otp": "1.4.1",
     "jspdf": "3.0.4",
     "jspdf-autotable": "5.0.2",
