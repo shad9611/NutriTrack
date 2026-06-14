@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
-import { Plus, Trash2, UserPlus, BookOpen } from "lucide-react"
+import { UserPlus, BookOpen } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 
@@ -59,14 +59,6 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
 
   const [selectingMealFor, setSelectingMealFor] = useState<number | null>(null)
 
-  const mealPresets = [
-    { time: "08:00", name: "Desayuno" },
-    { time: "11:00", name: "Colación Matutina" },
-    { time: "13:00", name: "Almuerzo" },
-    { time: "17:00", name: "Colación Vespertina" },
-    { time: "20:00", name: "Cena" },
-  ]
-
   useEffect(() => {
     if (editingDiet && open) {
       setFormData({
@@ -83,18 +75,6 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
       setStep(1)
     }
   }, [editingDiet, open])
-
-  const handleAddMeal = () => {
-    setMeals([...meals, { time: "", name: "", foods: "", calories: "", notes: "" }])
-  }
-
-  const handleAddPresetMeal = (preset: { time: string; name: string }) => {
-    setMeals([...meals, { time: preset.time, name: preset.name, foods: "", calories: "", notes: "" }])
-  }
-
-  const handleRemoveMeal = (index: number) => {
-    setMeals(meals.filter((_, i) => i !== index))
-  }
 
   const handleMealChange = (index: number, field: keyof Meal, value: string) => {
     const newMeals = [...meals]
@@ -359,24 +339,17 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
               {meals.map((meal, index) => (
                 <Card key={index}>
                   <CardHeader className="flex flex-row items-center justify-between pb-3">
-                    <CardTitle className="text-base">Comida {index + 1}</CardTitle>
-                    <div className="flex gap-2">
-                      {formData.patientId && availableMeals.length > 0 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setSelectingMealFor(selectingMealFor === index ? null : index)}
-                          title="Cargar desde historial"
-                        >
-                          <BookOpen className="h-4 w-4" />
-                        </Button>
-                      )}
-                      {meals.length > 1 && (
-                        <Button variant="ghost" size="sm" onClick={() => handleRemoveMeal(index)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
+                    <CardTitle className="text-base">{meal.name}</CardTitle>
+                    {formData.patientId && availableMeals.length > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setSelectingMealFor(selectingMealFor === index ? null : index)}
+                        title="Cargar desde historial"
+                      >
+                        <BookOpen className="h-4 w-4" />
+                      </Button>
+                    )}
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {selectingMealFor === index && (
@@ -397,21 +370,13 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                       </div>
                     )}
 
-                    <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-2">
                         <Label>Hora</Label>
                         <Input
                           type="time"
                           value={meal.time}
                           onChange={(e) => handleMealChange(index, "time", e.target.value)}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Nombre</Label>
-                        <Input
-                          placeholder="Ej: Desayuno"
-                          value={meal.name}
-                          onChange={(e) => handleMealChange(index, "name", e.target.value)}
                         />
                       </div>
                       <div className="space-y-2">
@@ -444,31 +409,6 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                   </CardContent>
                 </Card>
               ))}
-            </div>
-
-            <div className="space-y-3">
-              <div className="space-y-2">
-                <Label className="text-sm text-muted-foreground">Agregar comida rápida</Label>
-                <div className="flex flex-wrap gap-2">
-                  {mealPresets.map((preset) => (
-                    <Button
-                      key={preset.name}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleAddPresetMeal(preset)}
-                      className="bg-transparent"
-                    >
-                      <Plus className="h-3.5 w-3.5 mr-1.5" />
-                      {preset.name}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              <Button variant="outline" onClick={handleAddMeal} className="w-full bg-transparent">
-                <Plus className="h-4 w-4 mr-2" />
-                Agregar Comida Personalizada
-              </Button>
             </div>
 
             <div className="flex justify-between pt-4">
