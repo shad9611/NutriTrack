@@ -18,6 +18,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Plus } from "lucide-react"
 import { useProgress } from "@/lib/progress-context"
+import { FieldError, errorFieldClass } from "@/components/ui/field-error"
+import { cn } from "@/lib/utils"
 
 interface ProgressDialogProps {
   patientId: string
@@ -32,9 +34,21 @@ export function ProgressDialog({ patientId }: ProgressDialogProps) {
     satisfaction: "",
     notes: "",
   })
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {}
+    if (!formData.weight.trim()) newErrors.weight = "Peso requerido"
+    if (!formData.calories.trim()) newErrors.calories = "Calorías requeridas"
+    if (!formData.satisfaction.trim()) newErrors.satisfaction = "Nivel de satisfacción requerido"
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!validate()) return
 
     addProgress({
       patientId,
@@ -51,6 +65,7 @@ export function ProgressDialog({ patientId }: ProgressDialogProps) {
       satisfaction: "",
       notes: "",
     })
+    setErrors({})
     setOpen(false)
   }
 
@@ -78,8 +93,10 @@ export function ProgressDialog({ patientId }: ProgressDialogProps) {
                 placeholder="70.5"
                 value={formData.weight}
                 onChange={(e) => setFormData({ ...formData, weight: e.target.value })}
-                required
+                aria-invalid={!!errors.weight}
+                className={cn(errors.weight && errorFieldClass)}
               />
+              <FieldError message={errors.weight} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="calories">Calorías consumidas</Label>
@@ -89,8 +106,10 @@ export function ProgressDialog({ patientId }: ProgressDialogProps) {
                 placeholder="2000"
                 value={formData.calories}
                 onChange={(e) => setFormData({ ...formData, calories: e.target.value })}
-                required
+                aria-invalid={!!errors.calories}
+                className={cn(errors.calories && errorFieldClass)}
               />
+              <FieldError message={errors.calories} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="satisfaction">Nivel de satisfacción (1-10)</Label>
@@ -102,8 +121,10 @@ export function ProgressDialog({ patientId }: ProgressDialogProps) {
                 placeholder="8"
                 value={formData.satisfaction}
                 onChange={(e) => setFormData({ ...formData, satisfaction: e.target.value })}
-                required
+                aria-invalid={!!errors.satisfaction}
+                className={cn(errors.satisfaction && errorFieldClass)}
               />
+              <FieldError message={errors.satisfaction} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="notes">Notas (opcional)</Label>

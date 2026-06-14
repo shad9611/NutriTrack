@@ -17,6 +17,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { FieldError, errorFieldClass } from "@/components/ui/field-error"
+import { cn } from "@/lib/utils"
 
 interface PatientDialogProps {
   open: boolean
@@ -42,8 +44,26 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
     status: patient?.status || "active",
   })
 
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {}
+    if (!formData.name.trim()) newErrors.name = "Nombre completo requerido"
+    if (!formData.email.trim()) {
+      newErrors.email = "Email requerido"
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Email no válido"
+    }
+    if (!formData.phone.trim()) newErrors.phone = "Teléfono requerido"
+    if (!String(formData.age).trim()) newErrors.age = "Edad requerida"
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!validate()) return
 
     if (isEditing) {
       updatePatient(patient.id, formData)
@@ -52,6 +72,7 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
     }
 
     onOpenChange(false)
+    setErrors({})
     setFormData({
       name: "",
       email: "",
@@ -87,8 +108,10 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
                 id="name"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
+                aria-invalid={!!errors.name}
+                className={cn(errors.name && errorFieldClass)}
               />
+              <FieldError message={errors.name} />
             </div>
 
             <div className="space-y-2">
@@ -98,8 +121,10 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
+                aria-invalid={!!errors.email}
+                className={cn(errors.email && errorFieldClass)}
               />
+              <FieldError message={errors.email} />
             </div>
 
             <div className="space-y-2">
@@ -108,8 +133,10 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
                 id="phone"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                required
+                aria-invalid={!!errors.phone}
+                className={cn(errors.phone && errorFieldClass)}
               />
+              <FieldError message={errors.phone} />
             </div>
 
             <div className="space-y-2">
@@ -119,8 +146,10 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
                 type="number"
                 value={formData.age}
                 onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                required
+                aria-invalid={!!errors.age}
+                className={cn(errors.age && errorFieldClass)}
               />
+              <FieldError message={errors.age} />
             </div>
 
             <div className="space-y-2">

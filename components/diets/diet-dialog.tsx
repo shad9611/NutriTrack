@@ -15,6 +15,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { UserPlus, BookOpen, X } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
+import { FieldError, errorFieldClass } from "@/components/ui/field-error"
+import { cn } from "@/lib/utils"
 
 interface DietDialogProps {
   open: boolean

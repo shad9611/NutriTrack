@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { FieldError, errorFieldClass } from "@/components/ui/field-error"
+import { cn } from "@/lib/utils"
 
 interface MealHistoryDialogProps {
   open: boolean
@@ -33,6 +35,8 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
     reason: "",
     description: "",
   })
+
+  const [errors, setErrors] = useState<Record<string, string>>({})
 
   const isEditing = !!mealId
 
@@ -67,9 +71,27 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
       reason: "",
       description: "",
     })
+    setErrors({})
+  }
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {}
+    if (!formData.patientId) newErrors.patientId = "Paciente requerido"
+    if (!formData.name.trim()) newErrors.name = "Nombre de la comida requerido"
+    if (!formData.time) newErrors.time = "Hora requerida"
+    if (!formData.calories.trim()) newErrors.calories = "Calorías requeridas"
+    if (!formData.foods.trim()) newErrors.foods = "Alimentos requeridos"
+    if (isEditing) {
+      if (!changeData.reason) newErrors.reason = "Motivo del cambio requerido"
+      if (!changeData.description.trim()) newErrors.description = "Descripción del cambio requerida"
+    }
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = () => {
+    if (!validate()) return
+
     if (isEditing && mealId) {
       const patient = patients.find((p) => p.id === formData.patientId)
       updateMealHistory(
@@ -114,7 +136,7 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                 value={formData.patientId}
                 onValueChange={(value) => setFormData({ ...formData, patientId: value })}
               >
-                <SelectTrigger id="patientId">
+                <SelectTrigger id="patientId" aria-invalid={!!errors.patientId} className={cn(errors.patientId && errorFieldClass)}>
                   <SelectValue placeholder="Seleccionar paciente" />
                 </SelectTrigger>
                 <SelectContent>
@@ -125,6 +147,7 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                   ))}
                 </SelectContent>
               </Select>
+              <FieldError message={errors.patientId} />
             </div>
 
             <div className="space-y-2">
@@ -134,8 +157,10 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                 placeholder="Ej: Desayuno proteico"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
+                aria-invalid={!!errors.name}
+                className={cn(errors.name && errorFieldClass)}
               />
+              <FieldError message={errors.name} />
             </div>
 
             <div className="space-y-2">
@@ -145,8 +170,10 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                 type="time"
                 value={formData.time}
                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                required
+                aria-invalid={!!errors.time}
+                className={cn(errors.time && errorFieldClass)}
               />
+              <FieldError message={errors.time} />
             </div>
 
             <div className="space-y-2">
@@ -157,8 +184,10 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                 placeholder="500"
                 value={formData.calories}
                 onChange={(e) => setFormData({ ...formData, calories: e.target.value })}
-                required
+                aria-invalid={!!errors.calories}
+                className={cn(errors.calories && errorFieldClass)}
               />
+              <FieldError message={errors.calories} />
             </div>
           </div>
 
@@ -170,8 +199,10 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
               value={formData.foods}
               onChange={(e) => setFormData({ ...formData, foods: e.target.value })}
               rows={3}
-              required
+              aria-invalid={!!errors.foods}
+              className={cn(errors.foods && errorFieldClass)}
             />
+            <FieldError message={errors.foods} />
           </div>
 
           <div className="space-y-2">
@@ -195,7 +226,7 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                     value={changeData.reason}
                     onValueChange={(value) => setChangeData({ ...changeData, reason: value })}
                   >
-                    <SelectTrigger id="reason">
+                    <SelectTrigger id="reason" aria-invalid={!!errors.reason} className={cn(errors.reason && errorFieldClass)}>
                       <SelectValue placeholder="Seleccionar motivo" />
                     </SelectTrigger>
                     <SelectContent>
@@ -209,6 +240,7 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                       <SelectItem value="Otro">Otro</SelectItem>
                     </SelectContent>
                   </Select>
+                  <FieldError message={errors.reason} />
                 </div>
               </div>
 
@@ -220,8 +252,10 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                   value={changeData.description}
                   onChange={(e) => setChangeData({ ...changeData, description: e.target.value })}
                   rows={2}
-                  required
+                  aria-invalid={!!errors.description}
+                  className={cn(errors.description && errorFieldClass)}
                 />
+                <FieldError message={errors.description} />
               </div>
             </div>
           )}
@@ -230,19 +264,7 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={
-                !formData.patientId ||
-                !formData.name ||
-                !formData.time ||
-                !formData.foods ||
-                !formData.calories ||
-                (isEditing && (!changeData.reason || !changeData.description))
-              }
-            >
-              {isEditing ? "Guardar Cambios" : "Agregar al Historial"}
-            </Button>
+            <Button onClick={handleSubmit}>{isEditing ? "Guardar Cambios" : "Agregar al Historial"}</Button>
           </div>
         </div>
       </DialogContent>
