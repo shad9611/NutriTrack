@@ -6,14 +6,14 @@ import { ProgressProvider } from "@/lib/progress-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import { Outfit } from "next/font/google";
 import type React from "react";
 import "./globals.css";
 
-import { Nunito } from "next/font/google";
-
-const nunito = Nunito({
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-outfit",
+  display: "swap",
   weight: ["400", "500", "600", "700"],
 });
 
@@ -47,8 +47,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={nunito.variable}>
-      <body className="font-sans">
+    <html lang="es" className={outfit.variable}>
+      <body>
         <ThemeProvider>
           <AuthProvider>
             <PatientsProvider>
