@@ -25,7 +25,7 @@ export default function PatientDetailPage() {
 
   useEffect(() => {
     if (!patientsLoading && params.id) {
-      const found = patients.find((p) => p.id === params.id)
+      const found = patients.find((p) => p.id === Number(params.id))
       setPatient(found)
     }
   }, [patients, patientsLoading, params.id])

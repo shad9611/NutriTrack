@@ -21,7 +21,7 @@ export function DietList() {
   const [editingDiet, setEditingDiet] = useState<any>(null)
 
   const filteredDiets = diets.filter((diet) => {
-    const patient = patients.find((p) => p.id === diet.patientId)
+    const patient = patients.find((p) => p.id === Number(diet.patientId))
     return (
       diet.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       patient?.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -64,7 +64,7 @@ export function DietList() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredDiets.map((diet) => {
-              const patient = patients.find((p) => p.id === diet.patientId)
+              const patient = patients.find((p) => p.id === Number(diet.patientId))
               return (
                 <Link key={diet.id} href={`/dashboard/diets/${diet.id}`}>
                   <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">

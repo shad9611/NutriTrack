@@ -33,9 +33,13 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
 
-  const handleDelete = () => {
-    deletePatient(patient.id)
-    router.push("/dashboard/patients")
+  const handleDelete = async () => {
+    try {
+      await deletePatient(patient.id)
+      router.push("/dashboard/patients")
+    } catch {
+      alert("No fue posible eliminar el paciente. Intenta nuevamente.")
+    }
   }
 
   const handleExportProgress = () => {

@@ -27,7 +27,7 @@ interface PatientDialogProps {
 }
 
 export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProps) {
-  const { addPatient, updatePatient } = usePatients()
+  const { addPatient, updatePatient, error } = usePatients()
   const isEditing = !!patient
 
   const [formData, setFormData] = useState({
@@ -60,15 +60,19 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!validate()) return
 
-    if (isEditing) {
-      updatePatient(patient.id, formData)
-    } else {
-      addPatient(formData)
+    try {
+      if (isEditing) {
+        await updatePatient(patient.id, formData)
+      } else {
+        await addPatient(formData)
+      }
+    } catch {
+      return
     }
 
     onOpenChange(false)
@@ -101,6 +105,7 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {error && <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="name">Nombre completo *</Label>
