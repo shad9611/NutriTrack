@@ -91,6 +91,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
   return (
     <div className="min-h-screen bg-background">
       {/* Mobile sidebar backdrop */}
@@ -293,6 +295,14 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </div>
       </aside>
+
+      {IS_DEMO_MODE && (
+        <div className="fixed bottom-4 right-4 z-[100]">
+          <div className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium shadow-lg">
+            Modo demo
+          </div>
+        </div>
+      )}
 
       {/* Main content */}
       <div
