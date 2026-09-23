@@ -11,15 +11,18 @@ import {
 type UserRole = "nutritionist" | "client" | "admin";
 
 interface User {
-  id: string;
+  id: number;
   email: string;
   name: string;
   role: UserRole;
-  professionalLicense?: string;
+  professionalLicense?: string | null;
+  professionalLicenseStatus?: "pending" | "verified" | "rejected" | null;
+  status?: boolean;
 }
 
-interface StoredUser extends User {
-  password: string;
+interface AuthResponse {
+  accessToken: string;
+  user: User;
 }
 
 interface AuthContextType {
@@ -47,68 +50,131 @@ interface AuthContextType {
   ) => Promise<void>;
 }
 
+const DEMO_USER: User = {
+  id: 1,
+  name: "Nutriólogo Demo",
+  email: "demo@nutritrack.local",
+  role: "nutritionist",
+  professionalLicense: "123456",
+  professionalLicenseStatus: "verified",
+  status: true,
+};
+
+const DEMO_ACCESS_TOKEN = "demo-access-token";
+
+const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  /*
+   * Recuperar sesión
+   */
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
+    try {
+      const storedUser = localStorage.getItem("user");
+      const accessToken = localStorage.getItem("accessToken");
 
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      if (storedUser && accessToken) {
+        setUser(JSON.parse(storedUser));
+      } else {
+        localStorage.removeItem("user");
+        localStorage.removeItem("accessToken");
+      }
+    } catch {
+      localStorage.removeItem("user");
+      localStorage.removeItem("accessToken");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }, []);
 
-  const login = async (email: string, password: string) => {
-    const users: StoredUser[] = JSON.parse(
-      localStorage.getItem("users") || "[]",
-    );
+  /*
+   * LOGIN
+   */
+  const login = async (email: string, password: string): Promise<void> => {
+    const normalizedEmail = email.trim().toLowerCase();
 
-    const foundUser = users.find(
-      (u) => u.email === email && u.password === password,
-    );
-
-    if (!foundUser) {
-      throw new Error("Credenciales inválidas");
+    if (!normalizedEmail) {
+      throw new Error("El correo electrónico es obligatorio");
     }
 
-    const userData: User = {
-      id: foundUser.id,
-      email: foundUser.email,
-      name: foundUser.name,
-      role: foundUser.role,
-      professionalLicense: foundUser.professionalLicense,
-    };
+    if (!password) {
+      throw new Error("La contraseña es obligatoria");
+    }
 
-    setUser(userData);
+    if (IS_DEMO_MODE) {
+      setUser(DEMO_USER);
 
-    localStorage.setItem("user", JSON.stringify(userData));
+      localStorage.setItem("accessToken", DEMO_ACCESS_TOKEN);
+
+      localStorage.setItem("user", JSON.stringify(DEMO_USER));
+
+      return;
+    }
+
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: normalizedEmail,
+        password,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        Array.isArray(data.message)
+          ? data.message.join(", ")
+          : data.message || "Credenciales inválidas",
+      );
+    }
+
+    const authData = data.data as AuthResponse;
+
+    if (!authData?.accessToken || !authData?.user) {
+      throw new Error(
+        "La respuesta del servidor no contiene una sesión válida",
+      );
+    }
+
+    /*
+     * Guardamos JWT
+     */
+    localStorage.setItem("accessToken", authData.accessToken);
+
+    /*
+     * Guardamos solamente información pública
+     * del usuario.
+     */
+    localStorage.setItem("user", JSON.stringify(authData.user));
+
+    setUser(authData.user);
   };
 
+  /*
+   * REGISTRO
+   */
   const register = async (
     email: string,
     password: string,
     name: string,
     userType: "nutritionist" | "client",
     professionalLicense?: string,
-  ) => {
-    const users: StoredUser[] = JSON.parse(
-      localStorage.getItem("users") || "[]",
-    );
-
+  ): Promise<void> => {
     const normalizedEmail = email.trim().toLowerCase();
-
     const normalizedName = name.trim();
-
     const normalizedLicense = professionalLicense?.trim();
-
-    /*
-     * Validaciones generales
-     */
 
     if (!normalizedName) {
       throw new Error("El nombre completo es obligatorio");
@@ -122,107 +188,108 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error("La contraseña debe tener al menos 6 caracteres");
     }
 
-    /*
-     * Validación de email duplicado
-     */
-
-    if (users.some((user) => user.email.toLowerCase() === normalizedEmail)) {
-      throw new Error("El email ya está registrado");
-    }
-
-    /*
-     * Validación específica para nutriólogos
-     */
-
     if (userType === "nutritionist" && !normalizedLicense) {
       throw new Error(
         "La cédula profesional es obligatoria para registrarse como nutriólogo",
       );
     }
 
-    /*
-     * Los clientes no deben registrar cédula
-     */
-
     if (userType === "client" && normalizedLicense) {
       throw new Error("Los clientes no deben registrar una cédula profesional");
     }
 
-    /*
-     * Crear usuario
-     */
+    const response = await fetch(`${API_URL}/auth/register`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name: normalizedName,
+        email: normalizedEmail,
+        password,
+        role: userType,
+        ...(userType === "nutritionist"
+          ? {
+              professionalLicense: normalizedLicense,
+            }
+          : {}),
+      }),
+    });
 
-    const newUser: StoredUser = {
-      id: Date.now().toString(),
-      email: normalizedEmail,
-      password,
-      name: normalizedName,
-      role: userType,
-      ...(userType === "nutritionist" && normalizedLicense
-        ? {
-            professionalLicense: normalizedLicense,
-          }
-        : {}),
-    };
+    const data = await response.json();
 
-    users.push(newUser);
-
-    localStorage.setItem("users", JSON.stringify(users));
-
-    /*
-     * Datos públicos de la sesión
-     *
-     * Nunca guardamos la contraseña
-     * dentro de `user`.
-     */
-
-    const userData: User = {
-      id: newUser.id,
-      email: newUser.email,
-      name: newUser.name,
-      role: newUser.role,
-      professionalLicense: newUser.professionalLicense,
-    };
-
-    setUser(userData);
-
-    localStorage.setItem("user", JSON.stringify(userData));
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("user");
-  };
-
-  const requestPasswordReset = async (email: string): Promise<string> => {
-    const users: StoredUser[] = JSON.parse(
-      localStorage.getItem("users") || "[]",
-    );
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const foundUser = users.find(
-      (user) => user.email.toLowerCase() === normalizedEmail,
-    );
-
-    if (!foundUser) {
-      throw new Error("No se encontró una cuenta con este email");
+    if (!response.ok) {
+      throw new Error(
+        Array.isArray(data.message)
+          ? data.message.join(", ")
+          : data.message || "No fue posible crear la cuenta",
+      );
     }
 
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const authData = data as AuthResponse;
 
-    const resetCodes = JSON.parse(localStorage.getItem("resetCodes") || "{}");
+    if (!authData.accessToken || !authData.user) {
+      throw new Error(
+        "La respuesta del servidor no contiene una sesión válida",
+      );
+    }
 
-    resetCodes[normalizedEmail] = {
-      code,
-      expires: Date.now() + 10 * 60 * 1000,
-    };
+    /*
+     * El registro también inicia sesión
+     */
+    localStorage.setItem("accessToken", authData.accessToken);
 
-    localStorage.setItem("resetCodes", JSON.stringify(resetCodes));
+    localStorage.setItem("user", JSON.stringify(authData.user));
 
-    return code;
+    setUser(authData.user);
   };
 
+  /*
+   * LOGOUT
+   */
+  const logout = () => {
+    setUser(null);
+
+    localStorage.removeItem("user");
+    localStorage.removeItem("accessToken");
+  };
+
+  /*
+   * SOLICITAR RECUPERACIÓN
+   */
+  const requestPasswordReset = async (email: string): Promise<string> => {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail) {
+      throw new Error("El correo electrónico es obligatorio");
+    }
+
+    const response = await fetch(`${API_URL}/auth/password-reset/request`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: normalizedEmail,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        Array.isArray(data.message)
+          ? data.message.join(", ")
+          : data.message || "No fue posible solicitar el restablecimiento",
+      );
+    }
+
+    return data.code;
+  };
+
+  /*
+   * RESTABLECER CONTRASEÑA
+   */
   const resetPassword = async (
     email: string,
     code: string,
@@ -230,51 +297,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ) => {
     const normalizedEmail = email.trim().toLowerCase();
 
-    const resetCodes = JSON.parse(localStorage.getItem("resetCodes") || "{}");
-
-    const storedCode = resetCodes[normalizedEmail];
-
-    if (!storedCode) {
-      throw new Error(
-        "No se encontró una solicitud de restablecimiento para este email",
-      );
+    if (!normalizedEmail) {
+      throw new Error("El correo electrónico es obligatorio");
     }
 
-    if (Date.now() > storedCode.expires) {
-      delete resetCodes[normalizedEmail];
-
-      localStorage.setItem("resetCodes", JSON.stringify(resetCodes));
-
-      throw new Error("El código ha expirado. Por favor, solicita uno nuevo");
-    }
-
-    if (storedCode.code !== code) {
-      throw new Error("Código de verificación inválido");
+    if (!code) {
+      throw new Error("El código de verificación es obligatorio");
     }
 
     if (newPassword.length < 6) {
       throw new Error("La contraseña debe tener al menos 6 caracteres");
     }
 
-    const users: StoredUser[] = JSON.parse(
-      localStorage.getItem("users") || "[]",
-    );
+    const response = await fetch(`${API_URL}/auth/password-reset/confirm`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: normalizedEmail,
+        code,
+        newPassword,
+      }),
+    });
 
-    const userIndex = users.findIndex(
-      (user) => user.email.toLowerCase() === normalizedEmail,
-    );
+    const data = await response.json();
 
-    if (userIndex === -1) {
-      throw new Error("Usuario no encontrado");
+    if (!response.ok) {
+      throw new Error(
+        Array.isArray(data.message)
+          ? data.message.join(", ")
+          : data.message || "No fue posible restablecer la contraseña",
+      );
     }
-
-    users[userIndex].password = newPassword;
-
-    localStorage.setItem("users", JSON.stringify(users));
-
-    delete resetCodes[normalizedEmail];
-
-    localStorage.setItem("resetCodes", JSON.stringify(resetCodes));
   };
 
   return (
