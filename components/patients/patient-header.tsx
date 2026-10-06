@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Avatar } from "@/components/ui/avatar"
-import { ArrowLeft, Edit, Trash2, Mail, Phone, Download } from "lucide-react"
-import { PatientDialog } from "./patient-dialog"
-import { usePatients } from "@/lib/patients-context"
-import { useProgress } from "@/lib/progress-context"
-import { generateProgressReportPDF } from "@/lib/pdf-generator"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar } from "@/components/ui/avatar";
+import { ArrowLeft, Edit, Trash2, Mail, Phone, Download } from "lucide-react";
+import { PatientDialog } from "./patient-dialog";
+import { usePatients } from "@/lib/patients-context";
+import { useProgress } from "@/lib/progress-context";
+import { generateProgressReportPDF } from "@/lib/pdf-generator";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,51 +19,59 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 
 interface PatientHeaderProps {
-  patient: any
+  patient: any;
 }
 
 export function PatientHeader({ patient }: PatientHeaderProps) {
-  const router = useRouter()
-  const { deletePatient } = usePatients()
-  const { getPatientProgress } = useProgress()
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const [isExporting, setIsExporting] = useState(false)
+  const router = useRouter();
+  const { removePatient } = usePatients();
+  const { getPatientProgress } = useProgress();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const handleDelete = async () => {
     try {
-      await deletePatient(patient.id)
-      router.push("/dashboard/patients")
+      await removePatient(patient.id);
+      router.push("/dashboard/patients");
     } catch {
-      alert("No fue posible eliminar el paciente. Intenta nuevamente.")
+      alert("No fue posible eliminar el paciente. Intenta nuevamente.");
     }
-  }
+  };
 
   const handleExportProgress = () => {
-    setIsExporting(true)
+    setIsExporting(true);
     try {
-      const progressData = getPatientProgress(patient.id)
-      generateProgressReportPDF(patient, progressData)
+      const progressData = getPatientProgress(patient.id);
+      generateProgressReportPDF(patient, progressData);
     } catch (error) {
-      console.error("Error al generar PDF:", error)
-      alert("Error al generar el PDF. Por favor intenta nuevamente.")
+      console.error("Error al generar PDF:", error);
+      alert("Error al generar el PDF. Por favor intenta nuevamente.");
     } finally {
-      setIsExporting(false)
+      setIsExporting(false);
     }
-  }
+  };
 
   const bmi =
     patient.height && patient.weight
-      ? (Number.parseFloat(patient.weight) / Math.pow(Number.parseFloat(patient.height) / 100, 2)).toFixed(1)
-      : null
+      ? (
+          Number.parseFloat(patient.weight) /
+          Math.pow(Number.parseFloat(patient.height) / 100, 2)
+        ).toFixed(1)
+      : null;
 
   return (
     <>
       <div>
-        <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/patients")} className="mb-4">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/dashboard/patients")}
+          className="mb-4"
+        >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Volver a Pacientes
         </Button>
@@ -79,7 +87,11 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <h1 className="text-3xl font-bold">{patient.name}</h1>
-                <Badge variant={patient.status === "active" ? "default" : "secondary"}>
+                <Badge
+                  variant={
+                    patient.status === "active" ? "default" : "secondary"
+                  }
+                >
                   {patient.status === "active" ? "Activo" : "Inactivo"}
                 </Badge>
               </div>
@@ -98,7 +110,11 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
           </div>
 
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleExportProgress} disabled={isExporting}>
+            <Button
+              variant="outline"
+              onClick={handleExportProgress}
+              disabled={isExporting}
+            >
               <Download className="h-4 w-4 mr-2" />
               {isExporting ? "Generando..." : "Reporte PDF"}
             </Button>
@@ -106,7 +122,10 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
               <Edit className="h-4 w-4 mr-2" />
               Editar
             </Button>
-            <Button variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
+            <Button
+              variant="destructive"
+              onClick={() => setIsDeleteDialogOpen(true)}
+            >
               <Trash2 className="h-4 w-4 mr-2" />
               Eliminar
             </Button>
@@ -120,11 +139,15 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
           </div>
           <div className="rounded-lg border border-border bg-card p-4">
             <p className="text-sm text-muted-foreground">Altura</p>
-            <p className="text-2xl font-bold mt-1">{patient.height || "-"} cm</p>
+            <p className="text-2xl font-bold mt-1">
+              {patient.height || "-"} cm
+            </p>
           </div>
           <div className="rounded-lg border border-border bg-card p-4">
             <p className="text-sm text-muted-foreground">Peso</p>
-            <p className="text-2xl font-bold mt-1">{patient.weight || "-"} kg</p>
+            <p className="text-2xl font-bold mt-1">
+              {patient.weight || "-"} kg
+            </p>
           </div>
           <div className="rounded-lg border border-border bg-card p-4">
             <p className="text-sm text-muted-foreground">IMC</p>
@@ -133,14 +156,22 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
         </div>
       </div>
 
-      <PatientDialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen} patient={patient} />
+      <PatientDialog
+        open={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        patient={patient}
+      />
 
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+      <AlertDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. Se eliminará permanentemente al paciente y todos sus datos asociados.
+              Esta acción no se puede deshacer. Se eliminará permanentemente al
+              paciente y todos sus datos asociados.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -155,5 +186,5 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
         </AlertDialogContent>
       </AlertDialog>
     </>
-  )
+  );
 }

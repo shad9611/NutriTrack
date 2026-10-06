@@ -7,7 +7,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
-  Calculator,
   LayoutDashboard,
   LineChart,
   LogOut,
@@ -56,11 +55,6 @@ const navigation = [
     name: "Reportes",
     href: "/dashboard/reports",
     icon: LineChart,
-  },
-  {
-    name: "Cálculo de requerimientos",
-    href: "/dashboard/requirements-calculations",
-    icon: Calculator,
   },
 ];
 

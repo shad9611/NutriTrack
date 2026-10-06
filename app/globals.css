@@ -4,74 +4,122 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.99 0.005 120);
-  --foreground: oklch(0.15 0.02 240);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.02 240);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.02 240);
-  --primary: oklch(0.55 0.18 165);
-  --primary-foreground: oklch(0.99 0.005 120);
-  --secondary: oklch(0.95 0.01 120);
-  --secondary-foreground: oklch(0.15 0.02 240);
-  --muted: oklch(0.96 0.01 120);
-  --muted-foreground: oklch(0.5 0.02 240);
-  --accent: oklch(0.94 0.02 165);
-  --accent-foreground: oklch(0.15 0.02 240);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.99 0.005 120);
-  --border: oklch(0.9 0.01 120);
-  --input: oklch(0.9 0.01 120);
-  --ring: oklch(0.55 0.18 165);
-  --chart-1: oklch(0.55 0.18 165);
-  --chart-2: oklch(0.65 0.2 210);
-  --chart-3: oklch(0.7 0.15 140);
-  --chart-4: oklch(0.6 0.22 280);
-  --chart-5: oklch(0.75 0.2 90);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.99 0.005 120);
-  --sidebar-foreground: oklch(0.15 0.02 240);
-  --sidebar-primary: oklch(0.55 0.18 165);
-  --sidebar-primary-foreground: oklch(0.99 0.005 120);
-  --sidebar-accent: oklch(0.95 0.01 120);
-  --sidebar-accent-foreground: oklch(0.15 0.02 240);
-  --sidebar-border: oklch(0.9 0.01 120);
-  --sidebar-ring: oklch(0.55 0.18 165);
+  /*
+   * NutriTrack palette
+   *
+   * Page      #BDDCDF
+   * Surface   #F1EAD8
+   * Card      #FDF6E4
+   * Navy      #10285C
+   * Cyan      #78D1DA
+   * Pink      #EF79A8
+   */
+
+  --background: #bddcdf;
+  --foreground: #10285c;
+
+  --card: #fdf6e4;
+  --card-foreground: #10285c;
+
+  --popover: #fdf6e4;
+  --popover-foreground: #10285c;
+
+  --primary: #ef79a8;
+  --primary-foreground: #10285c;
+
+  --secondary: #f1ead8;
+  --secondary-foreground: #10285c;
+
+  --muted: #f1ead8;
+  --muted-foreground: #68728a;
+
+  --accent: #78d1da;
+  --accent-foreground: #10285c;
+
+  --destructive: #d9534f;
+  --destructive-foreground: #fffaf0;
+
+  --border: #e2d8bf;
+  --input: #e2d8bf;
+
+  --ring: #78d1da;
+
+  --chart-1: #ef79a8;
+  --chart-2: #78d1da;
+  --chart-3: #10285c;
+  --chart-4: #e8b86a;
+  --chart-5: #8dbb91;
+
+  --radius: 0.75rem;
+
+  --sidebar: #f1ead8;
+  --sidebar-foreground: #10285c;
+
+  --sidebar-primary: #ef79a8;
+  --sidebar-primary-foreground: #10285c;
+
+  --sidebar-accent: #78d1da;
+  --sidebar-accent-foreground: #10285c;
+
+  --sidebar-border: #e2d8bf;
+  --sidebar-ring: #78d1da;
+
+  /* NutriTrack specific colors */
+  --nutri-navy: #10285c;
+  --nutri-cyan: #78d1da;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #f1ead8;
+  --nutri-surface: #fdf6e4;
+  --nutri-page: #bddcdf;
 }
 
 .dark {
-  --background: oklch(0.12 0.01 240);
-  --foreground: oklch(0.98 0.005 120);
-  --card: oklch(0.14 0.01 240);
-  --card-foreground: oklch(0.98 0.005 120);
-  --popover: oklch(0.14 0.01 240);
-  --popover-foreground: oklch(0.98 0.005 120);
-  --primary: oklch(0.6 0.2 165);
-  --primary-foreground: oklch(0.12 0.01 240);
-  --secondary: oklch(0.2 0.02 240);
-  --secondary-foreground: oklch(0.98 0.005 120);
-  --muted: oklch(0.18 0.02 240);
-  --muted-foreground: oklch(0.65 0.02 240);
-  --accent: oklch(0.22 0.03 165);
-  --accent-foreground: oklch(0.98 0.005 120);
-  --destructive: oklch(0.55 0.24 27);
-  --destructive-foreground: oklch(0.98 0.005 120);
-  --border: oklch(0.22 0.02 240);
-  --input: oklch(0.22 0.02 240);
-  --ring: oklch(0.6 0.2 165);
-  --chart-1: oklch(0.6 0.2 165);
-  --chart-2: oklch(0.7 0.22 210);
-  --chart-3: oklch(0.75 0.18 140);
-  --chart-4: oklch(0.65 0.24 280);
-  --chart-5: oklch(0.8 0.22 90);
-  --sidebar: oklch(0.14 0.01 240);
-  --sidebar-foreground: oklch(0.98 0.005 120);
-  --sidebar-primary: oklch(0.6 0.2 165);
-  --sidebar-primary-foreground: oklch(0.12 0.01 240);
-  --sidebar-accent: oklch(0.2 0.02 240);
-  --sidebar-accent-foreground: oklch(0.98 0.005 120);
-  --sidebar-border: oklch(0.22 0.02 240);
-  --sidebar-ring: oklch(0.6 0.2 165);
+  --background: #0d1a36;
+  --foreground: #fdf6e4;
+
+  --card: #142448;
+  --card-foreground: #fdf6e4;
+
+  --popover: #142448;
+  --popover-foreground: #fdf6e4;
+
+  --primary: #ef79a8;
+  --primary-foreground: #10285c;
+
+  --secondary: #1d3158;
+  --secondary-foreground: #fdf6e4;
+
+  --muted: #1d3158;
+  --muted-foreground: #aebbd1;
+
+  --accent: #78d1da;
+  --accent-foreground: #10285c;
+
+  --destructive: #e06460;
+  --destructive-foreground: #fffaf0;
+
+  --border: #2b4066;
+  --input: #2b4066;
+
+  --ring: #78d1da;
+
+  --chart-1: #ef79a8;
+  --chart-2: #78d1da;
+  --chart-3: #9daee0;
+  --chart-4: #e8b86a;
+  --chart-5: #8dbb91;
+
+  --sidebar: #111f3d;
+  --sidebar-foreground: #fdf6e4;
+
+  --sidebar-primary: #ef79a8;
+  --sidebar-primary-foreground: #10285c;
+
+  --sidebar-accent: #78d1da;
+  --sidebar-accent-foreground: #10285c;
+
+  --sidebar-border: #2b4066;
+  --sidebar-ring: #78d1da;
 }
 
 @theme inline {
@@ -80,26 +128,45 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-nutri-navy: var(--nutri-navy);
+  --color-nutri-cyan: var(--nutri-cyan);
+  --color-nutri-pink: var(--nutri-pink);
+  --color-nutri-cream: var(--nutri-cream);
+  --color-nutri-surface: var(--nutri-surface);
+  --color-nutri-page: var(--nutri-page);
 }
 
 @layer base {
+  * {
+    @apply border-border;
+  }
+
   html {
     font-family: var(--font-inter), sans-serif;
   }
@@ -118,6 +185,7 @@
   h4,
   h5,
   h6 {
+    color: var(--nutri-navy);
     letter-spacing: -0.03em;
     font-weight: 700;
   }
