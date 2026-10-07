@@ -24,6 +24,7 @@
   --popover: #fdf6e4;
   --popover-foreground: #10285c;
 
+  /* Theme */
   --primary: #ef79a8;
   --primary-foreground: #10285c;
 
@@ -72,6 +73,49 @@
   --nutri-surface: #fdf6e4;
   --nutri-page: #bddcdf;
 }
+/* ============================================
+   Theme colors
+   ============================================ */
+
+html[data-theme="pink"] {
+  --primary: #ef79a8;
+  --primary-foreground: #10285c;
+  --ring: #ef79a8;
+  --sidebar-primary: #ef79a8;
+  --sidebar-ring: #ef79a8;
+}
+
+html[data-theme="green"] {
+  --primary: #4caf70;
+  --primary-foreground: #ffffff;
+  --ring: #4caf70;
+  --sidebar-primary: #4caf70;
+  --sidebar-ring: #4caf70;
+}
+
+html[data-theme="blue"] {
+  --primary: #4f7cff;
+  --primary-foreground: #ffffff;
+  --ring: #4f7cff;
+  --sidebar-primary: #4f7cff;
+  --sidebar-ring: #4f7cff;
+}
+
+html[data-theme="purple"] {
+  --primary: #8b5cf6;
+  --primary-foreground: #ffffff;
+  --ring: #8b5cf6;
+  --sidebar-primary: #8b5cf6;
+  --sidebar-ring: #8b5cf6;
+}
+
+html[data-theme="orange"] {
+  --primary: #f59e0b;
+  --primary-foreground: #10285c;
+  --ring: #f59e0b;
+  --sidebar-primary: #f59e0b;
+  --sidebar-ring: #f59e0b;
+}
 
 .dark {
   --background: #0d1a36;
@@ -82,9 +126,6 @@
 
   --popover: #142448;
   --popover-foreground: #fdf6e4;
-
-  --primary: #ef79a8;
-  --primary-foreground: #10285c;
 
   --secondary: #1d3158;
   --secondary-foreground: #fdf6e4;
@@ -101,8 +142,6 @@
   --border: #2b4066;
   --input: #2b4066;
 
-  --ring: #78d1da;
-
   --chart-1: #ef79a8;
   --chart-2: #78d1da;
   --chart-3: #9daee0;
@@ -112,14 +151,10 @@
   --sidebar: #111f3d;
   --sidebar-foreground: #fdf6e4;
 
-  --sidebar-primary: #ef79a8;
-  --sidebar-primary-foreground: #10285c;
-
   --sidebar-accent: #78d1da;
   --sidebar-accent-foreground: #10285c;
 
   --sidebar-border: #2b4066;
-  --sidebar-ring: #78d1da;
 }
 
 @theme inline {
@@ -188,5 +223,14 @@
     color: var(--nutri-navy);
     letter-spacing: -0.03em;
     font-weight: 700;
+  }
+
+  .dark h1,
+  .dark h2,
+  .dark h3,
+  .dark h4,
+  .dark h5,
+  .dark h6 {
+    color: var(--foreground);
   }
 }

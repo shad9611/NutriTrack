@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
-  LayoutDashboard,
+  Settings,
   LineChart,
   LogOut,
   Menu,
@@ -19,6 +19,7 @@ import {
   UtensilsCrossed,
   Users,
   X,
+  LayoutDashboard
 } from "lucide-react";
 
 import { useAuth } from "@/lib/auth-context";
@@ -56,6 +57,11 @@ const navigation = [
     href: "/dashboard/reports",
     icon: LineChart,
   },
+  {
+    name: "Configuracion",
+    href: "/dashboard/settings",
+    icon: Settings,
+  }
 ];
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {

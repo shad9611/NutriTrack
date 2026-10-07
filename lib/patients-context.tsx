@@ -135,6 +135,7 @@ export function PatientsProvider({ children }: { children: ReactNode }) {
         height: data.height || undefined,
         weight: data.weight || undefined,
       });
+      console.log(patient)
 
       setPatients((current) => [toPatient(patient), ...current]);
     } catch (requestError) {
