@@ -1,24 +1,40 @@
+import { ApiError } from "./apiError";
+
 const apiUrl =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1";
 
 type ApiResponse<T> =
   | {
-      success: true;
-      data: T;
-    }
+    success: true;
+    data: T;
+  }
   | {
-      success: false;
-      message?: string | string[];
-    };
+    success: false;
+    message?: string | string[];
+  };
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  options?: RequestInit,
+): Promise<T> {
+  const accessToken = localStorage.getItem("accessToken");
+
+  const headers = new Headers(options?.headers);
+
+  headers.set("Content-Type", "application/json");
+
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
+
   const response = await fetch(`${apiUrl}${path}`, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options?.headers,
-    },
+    headers,
   });
+
+  if (response.status === 401) {
+    window.dispatchEvent(new Event("auth:unauthorized"));
+  }
 
   if (response.status === 204) {
     return undefined as T;
@@ -34,7 +50,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
         ? body.message
         : "No fue posible comunicarse con el servidor";
 
-    throw new Error(Array.isArray(message) ? message.join(", ") : message);
+    const errorMessage = Array.isArray(message)
+      ? message.join(", ")
+      : message ?? "No fue posible comunicarse con el servidor";
+
+    throw new ApiError(errorMessage, response.status);
   }
 
   return body.data;

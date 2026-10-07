@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "@/hooks/use-toast";
 
 type UserType = "nutritionist" | "client";
 
@@ -80,11 +81,24 @@ export default function RegisterPage() {
         userType === "nutritionist" ? professionalLicense.trim() : undefined,
       );
 
+      toast({
+        title: "Cuenta creada",
+        description: "Tu cuenta se creó correctamente.",
+      });
+
       router.push("/dashboard");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "No fue posible crear la cuenta",
       );
+      toast({
+    title: "No fue posible registrarte",
+    description:
+      err instanceof Error
+        ? err.message
+        : "Ocurrió un error inesperado.",
+    variant: "destructive",
+  });
     } finally {
       setLoading(false);
     }
@@ -129,11 +143,10 @@ export default function RegisterPage() {
                       type="button"
                       onClick={() => handleUserTypeChange("nutritionist")}
                       disabled={loading}
-                      className={`flex h-10 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all ${
-                        userType === "nutritionist"
+                      className={`flex h-10 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all ${userType === "nutritionist"
                           ? "bg-background text-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
-                      }`}
+                        }`}
                     >
                       <HeartPulse className="h-4 w-4" />
                       Nutriólogo
@@ -143,11 +156,10 @@ export default function RegisterPage() {
                       type="button"
                       onClick={() => handleUserTypeChange("client")}
                       disabled={loading}
-                      className={`flex h-10 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all ${
-                        userType === "client"
+                      className={`flex h-10 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all ${userType === "client"
                           ? "bg-background text-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
-                      }`}
+                        }`}
                     >
                       <Users className="h-4 w-4" />
                       Cliente
