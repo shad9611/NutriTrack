@@ -130,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }),
     });
 
-    const data = await response.json();
+    const { data } = await response.json();
 
     if (!response.ok) {
       throw new Error(
@@ -140,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
 
-    const authData = data.data as AuthResponse;
+    const authData = data as AuthResponse;
 
     if (!authData?.accessToken || !authData?.user) {
       throw new Error(
@@ -216,7 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }),
     });
 
-    const data = await response.json();
+    const { data } = await response.json();
 
     if (!response.ok) {
       throw new Error(
