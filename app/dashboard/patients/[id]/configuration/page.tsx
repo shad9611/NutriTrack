@@ -25,7 +25,6 @@ import {
   NutritionConfigInput,
   usePatients,
 } from "@/lib/patients-context";
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 
 interface ConfigurationForm {
   proteinPercentage: string;
@@ -174,16 +173,13 @@ export default function PatientConfigurationPage() {
 
   if (!patient) {
     return (
-      <DashboardLayout>
         <div className="p-6">
           <p className="text-muted-foreground">Paciente no encontrado.</p>
         </div>
-      </DashboardLayout>
     );
   }
 
   return (
-    <DashboardLayout>
       <div className="min-h-full space-y-6 p-6">
         <PatientHeader patient={patient} />
 
@@ -514,7 +510,6 @@ export default function PatientConfigurationPage() {
           </div>
         )}
       </div>
-    </DashboardLayout>
   );
 }
 

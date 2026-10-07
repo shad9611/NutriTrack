@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { PatientHeader } from "@/components/patients/patient-header";
 import { PatientTabs } from "@/components/patients/patient-tabs";
 import { RequirementsCalculation } from "@/components/requirements-calculation/calculates";
@@ -78,7 +77,6 @@ export default function PatientRequirementsPage() {
 
   if (!patient) {
     return (
-      <DashboardLayout>
         <div className="py-12 text-center">
           <h2 className="text-2xl font-bold">Paciente no encontrado</h2>
 
@@ -89,18 +87,15 @@ export default function PatientRequirementsPage() {
             Volver a Pacientes
           </Button>
         </div>
-      </DashboardLayout>
     );
   }
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <PatientHeader patient={patient} />
         <PatientTabs patient={patient} />
 
         <RequirementsCalculation patient={patient} nutritionConfig={config} />
       </div>
-    </DashboardLayout>
   );
 }

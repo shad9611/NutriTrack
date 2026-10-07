@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button"
 import { useEffect, useState } from "react"
 import { useRouter, useParams } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
 import { PatientHeader } from "@/components/patients/patient-header"
 import { PatientTabs } from "@/components/patients/patient-tabs"
 import { usePatients } from "@/lib/patients-context"
@@ -43,7 +42,6 @@ export default function PatientDetailPage() {
 
   if (!patient) {
     return (
-      <DashboardLayout>
         <div className="text-center py-12">
           <h2 className="text-2xl font-bold">Paciente no encontrado</h2>
           <p className="text-muted-foreground mt-2">El paciente que buscas no existe.</p>
@@ -51,16 +49,13 @@ export default function PatientDetailPage() {
             Volver a Pacientes
           </Button>
         </div>
-      </DashboardLayout>
     )
   }
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <PatientHeader patient={patient} />
         <PatientTabs patient={patient} />
       </div>
-    </DashboardLayout>
   )
 }

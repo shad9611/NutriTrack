@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
 import { MealHistoryList } from "@/components/meal-history/meal-history-list"
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
@@ -32,7 +31,6 @@ export default function MealHistoryPage() {
   }
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -48,6 +46,5 @@ export default function MealHistoryPage() {
         <MealHistoryList />
         <MealHistoryDialog open={dialogOpen} onOpenChange={setDialogOpen} />
       </div>
-    </DashboardLayout>
   )
 }

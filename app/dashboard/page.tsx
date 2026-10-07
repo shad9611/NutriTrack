@@ -3,7 +3,6 @@
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
 import { StatsCards } from "@/components/dashboard/stats-cards"
 import { RecentPatients } from "@/components/dashboard/recent-patients"
 import { QuickActions } from "@/components/dashboard/quick-actions"
@@ -30,7 +29,6 @@ export default function DashboardPage() {
   }
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
@@ -48,6 +46,5 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-    </DashboardLayout>
   )
 }

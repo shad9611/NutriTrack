@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useRouter, useParams } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
 import { DietPlanView } from "@/components/diets/diet-plan-view"
 import { useDiets } from "@/lib/diets-context"
 import { Button } from "@/components/ui/button"
@@ -41,7 +40,6 @@ export default function DietDetailPage() {
 
   if (!diet) {
     return (
-      <DashboardLayout>
         <div className="text-center py-12">
           <h2 className="text-2xl font-bold">Plan no encontrado</h2>
           <p className="text-muted-foreground mt-2">El plan alimenticio que buscas no existe.</p>
@@ -49,13 +47,10 @@ export default function DietDetailPage() {
             Volver a Planes
           </Button>
         </div>
-      </DashboardLayout>
     )
   }
 
   return (
-    <DashboardLayout>
       <DietPlanView diet={diet} />
-    </DashboardLayout>
   )
 }

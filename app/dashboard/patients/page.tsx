@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
 import { PatientList } from "@/components/patients/patient-list"
 import { PatientDialog } from "@/components/patients/patient-dialog"
 import { Button } from "@/components/ui/button"
@@ -47,7 +46,6 @@ export default function PatientsPage() {
   }
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -63,6 +61,5 @@ export default function PatientsPage() {
         <PatientList />
         <PatientDialog open={isDialogOpen} onOpenChange={handleDialogChange} />
       </div>
-    </DashboardLayout>
   )
 }
