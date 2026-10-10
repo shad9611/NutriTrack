@@ -131,29 +131,6 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
             </Button>
           </div>
         </div>
-
-        <div className="grid gap-4 sm:grid-cols-4 mt-6">
-          <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-sm text-muted-foreground">Edad</p>
-            <p className="text-2xl font-bold mt-1">{patient.age} años</p>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-sm text-muted-foreground">Altura</p>
-            <p className="text-2xl font-bold mt-1">
-              {patient.height || "-"} cm
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-sm text-muted-foreground">Peso</p>
-            <p className="text-2xl font-bold mt-1">
-              {patient.weight || "-"} kg
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-sm text-muted-foreground">IMC</p>
-            <p className="text-2xl font-bold mt-1">{bmi || "-"}</p>
-          </div>
-        </div>
       </div>
 
       <PatientDialog

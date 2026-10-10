@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 
 import { AvatarDialog } from "./dialogs/avatar-dialog";
 import { ChangePasswordDialog } from "./dialogs/change-password-dialog";
@@ -183,7 +182,6 @@ export function ProfileSettings() {
               </div>
             </div>
 
-            <Separator />
 
             <div className="flex justify-end">
               <Button type="button" onClick={handleSavePersonalInformation}>
@@ -323,7 +321,7 @@ export function ProfileSettings() {
       <DeleteAccountDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
-      />
+      /> 
     </>
   );
 }

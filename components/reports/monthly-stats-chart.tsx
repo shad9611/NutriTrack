@@ -52,7 +52,7 @@ export function MonthlyStatsChart() {
         year: "numeric",
       });
       if (months[monthKey]) {
-        months[monthKey].activos.add(p.patientId);
+        months[monthKey].activos.add(String(p.patientId))
       }
     });
 

@@ -4,7 +4,7 @@ import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 import { useProgress } from "@/lib/progress-context"
 import { usePatients } from "@/lib/patients-context"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useState, useMemo } from "react"
+import { useEffect, useState, useMemo } from "react"
 
 export function PatientProgressChart() {
   const { progress } = useProgress()
@@ -17,21 +17,27 @@ export function PatientProgressChart() {
   }, [progress, patients])
 
   const [selectedPatientId, setSelectedPatientId] = useState<string>(
-    patientsWithProgress.length > 0 ? patientsWithProgress[0].id : "",
+    patientsWithProgress.length > 0 ? String(patientsWithProgress[0].id) : "",
   )
+
+  useEffect(() => {
+    if (!selectedPatientId && patientsWithProgress.length > 0) {
+      setSelectedPatientId(String(patientsWithProgress[0].id))
+    }
+  }, [patientsWithProgress, selectedPatientId])
 
   const chartData = useMemo(() => {
     if (!selectedPatientId) return []
 
-    const patient = patients.find((p) => p.id === selectedPatientId)
+    const patient = patients.find((p) => String(p.id) === selectedPatientId)
     if (!patient) return []
 
     return progress
-      .filter((p) => p.patientId === selectedPatientId)
+      .filter((p) => String(p.patientId) === selectedPatientId)
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .map((p) => {
         // Calculate BMI
-        const heightInMeters = patient.height / 100
+        const heightInMeters = Number(patient.height) / 100
         const bmi = p.weight / (heightInMeters * heightInMeters)
 
         return {
@@ -59,7 +65,7 @@ export function PatientProgressChart() {
         </SelectTrigger>
         <SelectContent>
           {patientsWithProgress.map((patient) => (
-            <SelectItem key={patient.id} value={patient.id}>
+            <SelectItem key={patient.id} value={String(patient.id)}>
               {patient.name}
             </SelectItem>
           ))}

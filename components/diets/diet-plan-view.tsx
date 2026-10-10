@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { usePatients } from "@/lib/patients-context"
 import { useDiets } from "@/lib/diets-context"
+import { useToast } from "@/hooks/use-toast"
 import { generateDietPDF } from "@/lib/pdf-generator"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -28,14 +29,26 @@ export function DietPlanView({ diet }: DietPlanViewProps) {
   const router = useRouter()
   const { patients } = usePatients()
   const { deleteDiet } = useDiets()
+  const { toast } = useToast()
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
 
-  const patient = patients.find((p) => p.id === diet.patientId)
+  const patient = patients.find((p) => String(p.id) === String(diet.patientId))
 
-  const handleDelete = () => {
-    deleteDiet(diet.id)
-    router.push("/dashboard/diets")
+  const handleDelete = async () => {
+    try {
+      await deleteDiet(diet.id)
+      router.push("/dashboard/diets")
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "No fue posible eliminar el plan",
+        variant: "destructive",
+      })
+    }
   }
 
   const handleExportPDF = () => {

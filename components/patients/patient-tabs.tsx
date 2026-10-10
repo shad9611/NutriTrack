@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
@@ -5,7 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface PatientTabsProps {
   patient: {
-    id: number;
+    id: string | number;
   };
 }
 
@@ -15,55 +16,45 @@ export function PatientTabs({ patient }: PatientTabsProps) {
 
   const basePath = `/dashboard/patients/${patient.id}`;
 
-  const getActiveTab = () => {
-    if (pathname === `${basePath}/progress`) {
-      return "progress";
-    }
-
-    if (pathname === `${basePath}/diet`) {
-      return "diet";
-    }
-
-    if (pathname === `${basePath}/requirements`) {
-      return "requirements";
-    }
-
-    if (pathname === `${basePath}/configuration`) {
-      return "configuration";
-    }
-
-    return "overview";
+  const routes: Record<string, string> = {
+    overview: basePath,
+    requirements: `${basePath}/requirements`,
+    diet: `${basePath}/diet`,
+    progress: `${basePath}/progress`,
+    configuration: `${basePath}/configuration`,
   };
 
-  const handleTabChange = (value: string) => {
-    const routes: Record<string, string> = {
-      overview: basePath,
-      requirements: `${basePath}/requirements`,
-      diet: `${basePath}/diet`,
-      progress: `${basePath}/progress`,
-      configuration: `${basePath}/configuration`,
-    };
-
-    router.push(routes[value]);
-  };
+  const activeTab =
+    pathname === routes.progress
+      ? "progress"
+      : pathname === routes.diet
+        ? "diet"
+        : pathname === routes.requirements
+          ? "requirements"
+          : pathname === routes.configuration
+            ? "configuration"
+            : "overview";
 
   return (
     <Tabs
-      value={getActiveTab()}
-      onValueChange={handleTabChange}
+      value={activeTab}
+      onValueChange={(value) => {
+        const route = routes[value];
+
+        if (route) {
+          router.push(route);
+        }
+      }}
       className="w-full"
     >
-      <TabsList>
-        <TabsTrigger value="overview">Información General</TabsTrigger>
-
+      <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+        <TabsTrigger value="overview">Información general</TabsTrigger>
         <TabsTrigger value="requirements">Requerimientos</TabsTrigger>
-
-        <TabsTrigger value="diet">Plan Alimenticio</TabsTrigger>
-
+        <TabsTrigger value="diet">Plan alimenticio</TabsTrigger>
         <TabsTrigger value="progress">Progreso</TabsTrigger>
-
-        <TabsTrigger value="configuration">Configuracion</TabsTrigger>
+        <TabsTrigger value="configuration">Configuración</TabsTrigger>
       </TabsList>
     </Tabs>
   );
 }
+

@@ -22,6 +22,7 @@ interface User {
   professionalLicense?: string | null;
   professionalLicenseStatus?: "pending" | "verified" | "rejected" | null;
   status?: boolean;
+  avatarKey: string | null
 }
 
 interface AuthResponse {
@@ -62,6 +63,7 @@ const DEMO_USER: User = {
   professionalLicense: "123456",
   professionalLicenseStatus: "verified",
   status: true,
+  avatarKey: 'https://lh3.googleusercontent.com/a/ACg8ocITXBeD4JMc_q2gIQ5JF9lyq2VNLs06WQo6LhLk_55yhxknQ2g=s192-c-mo'
 };
 
 const DEMO_ACCESS_TOKEN = "demo-access-token";

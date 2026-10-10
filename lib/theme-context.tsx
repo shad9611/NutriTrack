@@ -33,7 +33,7 @@ const THEME_STORAGE_KEY = "theme";
 const THEME_COLOR_STORAGE_KEY = "theme-color";
 
 const DEFAULT_THEME: ThemeMode = "light";
-const DEFAULT_THEME_COLOR: ThemeColor = "pink";
+const DEFAULT_THEME_COLOR: ThemeColor = "green";
 
 function isTheme(value: string | null): value is ThemeMode {
   return value === "light" || value === "dark";

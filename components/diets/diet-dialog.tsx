@@ -25,6 +25,7 @@ interface DietDialogProps {
 }
 
 interface Meal {
+  id?: string
   time: string
   name: string
   foods: string
@@ -60,6 +61,7 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
   ])
 
   const [selectingMealFor, setSelectingMealFor] = useState<number | null>(null)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (editingDiet && open) {
@@ -133,37 +135,51 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
     return true
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateForm()) {
       return
     }
 
     const totalCalories = meals.reduce((sum, meal) => sum + (Number.parseInt(meal.calories) || 0), 0)
 
-    if (editingDiet) {
-      updateDiet(editingDiet.id, {
-        ...formData,
-        calories: totalCalories.toString(),
-        meals,
-      })
-      toast({
-        title: "Plan actualizado",
-        description: "El plan alimenticio ha sido actualizado correctamente",
-      })
-    } else {
-      addDiet({
-        ...formData,
-        calories: totalCalories.toString(),
-        meals,
-      })
-      toast({
-        title: "Plan creado",
-        description: "El plan alimenticio ha sido creado correctamente",
-      })
-    }
+    setSaving(true)
+    try {
+      if (editingDiet) {
+        await updateDiet(editingDiet.id, {
+          ...formData,
+          calories: totalCalories.toString(),
+          meals,
+        })
+        toast({
+          title: "Plan actualizado",
+          description: "El plan alimenticio ha sido actualizado correctamente",
+        })
+      } else {
+        await addDiet({
+          ...formData,
+          calories: totalCalories.toString(),
+          meals,
+        })
+        toast({
+          title: "Plan creado",
+          description: "El plan alimenticio ha sido creado correctamente",
+        })
+      }
 
-    onOpenChange(false)
-    resetForm()
+      onOpenChange(false)
+      resetForm()
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "No fue posible guardar el plan alimenticio",
+        variant: "destructive",
+      })
+    } finally {
+      setSaving(false)
+    }
   }
 
   const resetForm = () => {
@@ -262,7 +278,7 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                     </SelectTrigger>
                     <SelectContent>
                       {patients.map((patient) => (
-                        <SelectItem key={patient.id} value={patient.id}>
+                        <SelectItem key={patient.id} value={String(patient.id)}>
                           {patient.name}
                         </SelectItem>
                       ))}
@@ -423,7 +439,9 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
               <Button variant="outline" onClick={() => setStep(1)}>
                 Anterior
               </Button>
-              <Button onClick={handleSubmit}>{editingDiet ? "Actualizar Plan" : "Crear Plan"}</Button>
+              <Button onClick={handleSubmit} disabled={saving}>
+                {saving ? "Guardando..." : editingDiet ? "Actualizar Plan" : "Crear Plan"}
+              </Button>
             </div>
           </TabsContent>
         </Tabs>

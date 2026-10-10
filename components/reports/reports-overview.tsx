@@ -11,14 +11,24 @@ import { useProgress } from "@/lib/progress-context"
 import { usePatients } from "@/lib/patients-context"
 
 export function ReportsOverview() {
-  const { progress } = useProgress()
+  const { progress, error } = useProgress()
   const { patients } = usePatients()
 
   // Calculate summary stats
   const totalRecords = progress.length
   const activePatients = new Set(progress.map((p) => p.patientId)).size
+  const satisfactionRecords = progress.filter(
+    (record) => record.satisfaction !== null,
+  )
   const avgSatisfaction =
-    progress.length > 0 ? (progress.reduce((sum, p) => sum + p.satisfaction, 0) / progress.length).toFixed(1) : "0"
+    satisfactionRecords.length > 0
+      ? (
+          satisfactionRecords.reduce(
+            (sum, record) => sum + (record.satisfaction ?? 0),
+            0,
+          ) / satisfactionRecords.length
+        ).toFixed(1)
+      : "0"
 
   // Calculate weight loss trend
   const patientsWithProgress = new Set(progress.map((p) => p.patientId))
@@ -36,6 +46,12 @@ export function ReportsOverview() {
 
   return (
     <div className="space-y-6">
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>

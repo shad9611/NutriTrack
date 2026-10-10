@@ -25,7 +25,14 @@ interface PatientDietTabProps {
 }
 
 export function PatientDietTab({ patient }: PatientDietTabProps) {
-  const { getDietsByPatient, getCatalogDiets, assignDietToPatient, deleteDiet } = useDiets()
+  const {
+    getDietsByPatient,
+    getCatalogDiets,
+    assignDietToPatient,
+    deleteDiet,
+    loading,
+    error,
+  } = useDiets()
   const { toast } = useToast()
 
   const [assignOpen, setAssignOpen] = useState(false)
@@ -36,7 +43,7 @@ export function PatientDietTab({ patient }: PatientDietTabProps) {
   const patientDiets = getDietsByPatient(patient.id)
   const catalogDiets = getCatalogDiets()
 
-  const handleAssign = () => {
+  const handleAssign = async () => {
     if (!selectedTemplate) {
       toast({
         title: "Error",
@@ -45,13 +52,35 @@ export function PatientDietTab({ patient }: PatientDietTabProps) {
       })
       return
     }
-    assignDietToPatient(selectedTemplate, patient.id)
-    toast({
-      title: "Plan asignado",
-      description: "El plan del catálogo se asignó al paciente. Puedes editarlo sin afectar el original.",
-    })
-    setSelectedTemplate("")
-    setAssignOpen(false)
+    try {
+      const assignedDiet = await assignDietToPatient(
+        selectedTemplate,
+        patient.id,
+      )
+      if (!assignedDiet) {
+        toast({
+          title: "Error",
+          description: "No se encontró el plan del catálogo seleccionado",
+          variant: "destructive",
+        })
+        return
+      }
+      toast({
+        title: "Plan asignado",
+        description: "El plan del catálogo se asignó al paciente. Puedes editarlo sin afectar el original.",
+      })
+      setSelectedTemplate("")
+      setAssignOpen(false)
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "No fue posible asignar el plan",
+        variant: "destructive",
+      })
+    }
   }
 
   const handleEdit = (diet: any) => {
@@ -64,12 +93,23 @@ export function PatientDietTab({ patient }: PatientDietTabProps) {
     if (!open) setEditingDiet(null)
   }
 
-  const handleDelete = (id: string) => {
-    deleteDiet(id)
-    toast({
-      title: "Plan eliminado",
-      description: "El plan del paciente ha sido eliminado",
-    })
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteDiet(id)
+      toast({
+        title: "Plan eliminado",
+        description: "El plan del paciente ha sido eliminado",
+      })
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "No fue posible eliminar el plan",
+        variant: "destructive",
+      })
+    }
   }
 
   return (
@@ -85,7 +125,16 @@ export function PatientDietTab({ patient }: PatientDietTabProps) {
           </div>
         </CardHeader>
         <CardContent>
-          {patientDiets.length === 0 ? (
+          {error && (
+            <p role="alert" className="mb-4 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          {loading ? (
+            <p role="status" className="py-8 text-center text-muted-foreground">
+              Cargando planes alimenticios...
+            </p>
+          ) : patientDiets.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">No hay un plan alimenticio asignado</p>
           ) : (
             <div className="space-y-3">

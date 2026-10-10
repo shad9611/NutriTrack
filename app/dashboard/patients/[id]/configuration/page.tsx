@@ -173,343 +173,338 @@ export default function PatientConfigurationPage() {
 
   if (!patient) {
     return (
-        <div className="p-6">
-          <p className="text-muted-foreground">Paciente no encontrado.</p>
-        </div>
+      <div className="p-6">
+        <p className="text-muted-foreground">Paciente no encontrado.</p>
+      </div>
     );
   }
 
   return (
-      <div className="min-h-full space-y-6 p-6">
-        <PatientHeader patient={patient} />
+    <div className="min-h-full space-y-6 p-6">
+      <PatientHeader patient={patient} />
 
-        <PatientTabs patient={patient} />
+      <PatientTabs patient={patient} />
 
-        {/* Header */}
-        <div className="pt-2">
-          <p className="mb-1 text-sm font-medium text-nutri-navy/60">
-            Configuración del paciente
-          </p>
+      {/* Header */}
+      <div className="pt-2">
+        <h1 className="text-2xl font-bold">Parámetros nutricionales</h1>
 
-          <h1 className="text-3xl font-bold">Parámetros nutricionales</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Personaliza los parámetros utilizados para calcular la alimentación
+          de {patient.name}.
+        </p>
+      </div>
 
-          <p className="mt-1 text-sm text-muted-foreground">
-            Personaliza los parámetros utilizados para calcular la alimentación
-            de {patient.name}.
-          </p>
-        </div>
+      {error && (
+        <Card className="border-destructive/40">
+          <CardContent className="pt-6">
+            <p className="text-sm text-destructive">{error}</p>
+          </CardContent>
+        </Card>
+      )}
 
-        {error && (
-          <Card className="border-destructive/40">
-            <CardContent className="pt-6">
-              <p className="text-sm text-destructive">{error}</p>
-            </CardContent>
-          </Card>
-        )}
+      {loading ? (
+        <ConfigurationSkeleton />
+      ) : (
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+          {/* Main */}
+          <div className="space-y-6">
+            {/* Macronutrients */}
+            <Card className="overflow-hidden">
+              <CardHeader className="pb-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <CardTitle className="text-xl">
+                      Distribución de macronutrientes
+                    </CardTitle>
 
-        {loading ? (
-          <ConfigurationSkeleton />
-        ) : (
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-            {/* Main */}
-            <div className="space-y-6">
-              {/* Macronutrients */}
-              <Card className="overflow-hidden">
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <CardTitle className="text-xl">
-                        Distribución de macronutrientes
-                      </CardTitle>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Define la proporción de calorías destinada a cada
+                      macronutriente.
+                    </p>
+                  </div>
 
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        Define la proporción de calorías destinada a cada
-                        macronutriente.
-                      </p>
-                    </div>
-
-                    <div
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        isMacroValid
-                          ? "bg-nutri-cyan/30 text-nutri-navy"
-                          : "bg-destructive/10 text-destructive"
+                  <div
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${isMacroValid
+                        ? "bg-nutri-cyan/30 text-nutri-navy"
+                        : "bg-destructive/10 text-destructive"
                       }`}
-                    >
-                      {macroTotal.toFixed(0)}%
-                    </div>
+                  >
+                    {macroTotal.toFixed(0)}%
                   </div>
-                </CardHeader>
+                </div>
+              </CardHeader>
 
-                <CardContent className="space-y-6">
-                  <div className="grid gap-4 md:grid-cols-3">
-                    <MacroInput
-                      label="Proteína"
-                      icon={<Leaf />}
-                      value={form.proteinPercentage}
-                      onChange={(value) =>
-                        updateField("proteinPercentage", value)
-                      }
-                      suffix="%"
-                    />
-
-                    <MacroInput
-                      label="Carbohidratos"
-                      icon={<Wheat />}
-                      value={form.carbohydratePercentage}
-                      onChange={(value) =>
-                        updateField("carbohydratePercentage", value)
-                      }
-                      suffix="%"
-                    />
-
-                    <MacroInput
-                      label="Grasas"
-                      icon={<Droplets />}
-                      value={form.fatPercentage}
-                      onChange={(value) => updateField("fatPercentage", value)}
-                      suffix="%"
-                    />
-                  </div>
-
-                  {/* Macro bar */}
-                  <div className="space-y-2">
-                    <div className="flex h-4 overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="bg-nutri-cyan transition-all"
-                        style={{
-                          width: `${Number(form.proteinPercentage || 0)}%`,
-                        }}
-                      />
-
-                      <div
-                        className="bg-nutri-navy transition-all"
-                        style={{
-                          width: `${Number(form.carbohydratePercentage || 0)}%`,
-                        }}
-                      />
-
-                      <div
-                        className="bg-nutri-pink transition-all"
-                        style={{
-                          width: `${Number(form.fatPercentage || 0)}%`,
-                        }}
-                      />
-                    </div>
-
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>{form.proteinPercentage}% proteína</span>
-
-                      <span>{form.carbohydratePercentage}% carbohidratos</span>
-
-                      <span>{form.fatPercentage}% grasas</span>
-                    </div>
-
-                    {!isMacroValid && (
-                      <p className="text-xs font-medium text-destructive">
-                        Los macronutrientes deben sumar exactamente 100%.
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* References */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl">
-                    Referencias nutricionales
-                  </CardTitle>
-
-                  <p className="text-sm text-muted-foreground">
-                    Valores utilizados para los cálculos diarios del paciente.
-                  </p>
-                </CardHeader>
-
-                <CardContent>
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <ReferenceInput
-                      label="Agua"
-                      description="Cantidad recomendada por kilogramo"
-                      icon={<Droplets />}
-                      value={form.waterMlPerKg}
-                      suffix="ml / kg"
-                      onChange={(value) => updateField("waterMlPerKg", value)}
-                    />
-
-                    <ReferenceInput
-                      label="Fibra"
-                      description="Referencia según consumo energético"
-                      icon={<Leaf />}
-                      value={form.fiberGramsPer1000Kcal}
-                      suffix="g / 1000 kcal"
-                      onChange={(value) =>
-                        updateField("fiberGramsPer1000Kcal", value)
-                      }
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Energy */}
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-nutri-pink/20 text-nutri-navy">
-                      <Flame className="size-5" />
-                    </div>
-
-                    <div>
-                      <CardTitle className="text-xl">
-                        Ajuste energético
-                      </CardTitle>
-
-                      <p className="text-sm text-muted-foreground">
-                        Ajusta el objetivo energético calculado.
-                      </p>
-                    </div>
-                  </div>
-                </CardHeader>
-
-                <CardContent>
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label>Tipo de ajuste</Label>
-
-                      <Select
-                        value={form.energyAdjustmentType}
-                        onValueChange={(value: "fixed" | "percentage") =>
-                          updateField("energyAdjustmentType", value)
-                        }
-                      >
-                        <SelectTrigger className="h-11">
-                          <SelectValue />
-                        </SelectTrigger>
-
-                        <SelectContent>
-                          <SelectItem value="fixed">Calorías fijas</SelectItem>
-
-                          <SelectItem value="percentage">Porcentaje</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Valor</Label>
-
-                      <div className="relative">
-                        <Input
-                          type="number"
-                          step="0.1"
-                          value={form.energyAdjustmentValue}
-                          onChange={(event) =>
-                            updateField(
-                              "energyAdjustmentValue",
-                              event.target.value,
-                            )
-                          }
-                          className="h-11 pr-16"
-                        />
-
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                          {form.energyAdjustmentType === "percentage"
-                            ? "%"
-                            : "kcal"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Actions */}
-              <div className="flex justify-end">
-                <Button
-                  size="lg"
-                  disabled={saving || !isMacroValid}
-                  className="min-w-44 gap-2"
-                  onClick={handleSave}
-                >
-                  <Save className="size-4" />
-
-                  {saving ? "Guardando..." : "Guardar cambios"}
-                </Button>
-              </div>
-            </div>
-
-            {/* Summary */}
-            <aside>
-              <Card className="overflow-hidden xl:sticky xl:top-6">
-                <CardHeader className="bg-nutri-cream/70">
-                  <CardTitle className="text-xl">Resumen</CardTitle>
-
-                  <p className="text-sm text-muted-foreground">
-                    Configuración actual del paciente.
-                  </p>
-                </CardHeader>
-
-                <CardContent className="space-y-6 pt-6">
-                  {/* Donut */}
-                  <MacroDonut
-                    protein={Number(form.proteinPercentage || 0)}
-                    carbohydrates={Number(form.carbohydratePercentage || 0)}
-                    fat={Number(form.fatPercentage || 0)}
+              <CardContent className="space-y-6">
+                <div className="grid gap-4 md:grid-cols-3">
+                  <MacroInput
+                    label="Proteína"
+                    icon={<Leaf />}
+                    value={form.proteinPercentage}
+                    onChange={(value) =>
+                      updateField("proteinPercentage", value)
+                    }
+                    suffix="%"
                   />
 
-                  <Separator />
+                  <MacroInput
+                    label="Carbohidratos"
+                    icon={<Wheat />}
+                    value={form.carbohydratePercentage}
+                    onChange={(value) =>
+                      updateField("carbohydratePercentage", value)
+                    }
+                    suffix="%"
+                  />
 
-                  <div className="space-y-4">
-                    <SummaryRow
-                      label="Proteína"
-                      value={`${form.proteinPercentage}%`}
-                      indicator="bg-nutri-cyan"
+                  <MacroInput
+                    label="Grasas"
+                    icon={<Droplets />}
+                    value={form.fatPercentage}
+                    onChange={(value) => updateField("fatPercentage", value)}
+                    suffix="%"
+                  />
+                </div>
+
+                {/* Macro bar */}
+                <div className="space-y-2">
+                  <div className="flex h-4 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="bg-nutri-cyan transition-all"
+                      style={{
+                        width: `${Number(form.proteinPercentage || 0)}%`,
+                      }}
                     />
 
-                    <SummaryRow
-                      label="Carbohidratos"
-                      value={`${form.carbohydratePercentage}%`}
-                      indicator="bg-nutri-navy"
+                    <div
+                      className="bg-nutri-navy transition-all"
+                      style={{
+                        width: `${Number(form.carbohydratePercentage || 0)}%`,
+                      }}
                     />
 
-                    <SummaryRow
-                      label="Grasas"
-                      value={`${form.fatPercentage}%`}
-                      indicator="bg-nutri-pink"
+                    <div
+                      className="bg-nutri-pink transition-all"
+                      style={{
+                        width: `${Number(form.fatPercentage || 0)}%`,
+                      }}
                     />
                   </div>
 
-                  <Separator />
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>{form.proteinPercentage}% proteína</span>
 
-                  <div className="rounded-2xl bg-nutri-cyan/15 p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      Hidratación
-                    </p>
+                    <span>{form.carbohydratePercentage}% carbohidratos</span>
 
-                    <p className="mt-1 text-2xl font-bold text-nutri-navy">
-                      {form.waterMlPerKg}
-                      <span className="ml-1 text-sm font-medium">ml/kg</span>
-                    </p>
+                    <span>{form.fatPercentage}% grasas</span>
                   </div>
 
-                  <div className="rounded-2xl bg-nutri-pink/15 p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  {!isMacroValid && (
+                    <p className="text-xs font-medium text-destructive">
+                      Los macronutrientes deben sumar exactamente 100%.
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* References */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-xl">
+                  Referencias nutricionales
+                </CardTitle>
+
+                <p className="text-sm text-muted-foreground">
+                  Valores utilizados para los cálculos diarios del paciente.
+                </p>
+              </CardHeader>
+
+              <CardContent>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <ReferenceInput
+                    label="Agua"
+                    description="Cantidad recomendada por kilogramo"
+                    icon={<Droplets />}
+                    value={form.waterMlPerKg}
+                    suffix="ml / kg"
+                    onChange={(value) => updateField("waterMlPerKg", value)}
+                  />
+
+                  <ReferenceInput
+                    label="Fibra"
+                    description="Referencia según consumo energético"
+                    icon={<Leaf />}
+                    value={form.fiberGramsPer1000Kcal}
+                    suffix="g / 1000 kcal"
+                    onChange={(value) =>
+                      updateField("fiberGramsPer1000Kcal", value)
+                    }
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Energy */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-nutri-pink/20 text-nutri-navy">
+                    <Flame className="size-5" />
+                  </div>
+
+                  <div>
+                    <CardTitle className="text-xl">
                       Ajuste energético
-                    </p>
+                    </CardTitle>
 
-                    <p className="mt-1 text-2xl font-bold text-nutri-navy">
-                      {form.energyAdjustmentValue}
-                      <span className="ml-1 text-sm font-medium">
+                    <p className="text-sm text-muted-foreground">
+                      Ajusta el objetivo energético calculado.
+                    </p>
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label>Tipo de ajuste</Label>
+
+                    <Select
+                      value={form.energyAdjustmentType}
+                      onValueChange={(value: "fixed" | "percentage") =>
+                        updateField("energyAdjustmentType", value)
+                      }
+                    >
+                      <SelectTrigger className="h-11">
+                        <SelectValue />
+                      </SelectTrigger>
+
+                      <SelectContent>
+                        <SelectItem value="fixed">Calorías fijas</SelectItem>
+
+                        <SelectItem value="percentage">Porcentaje</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Valor</Label>
+
+                    <div className="relative">
+                      <Input
+                        type="number"
+                        step="0.1"
+                        value={form.energyAdjustmentValue}
+                        onChange={(event) =>
+                          updateField(
+                            "energyAdjustmentValue",
+                            event.target.value,
+                          )
+                        }
+                        className="h-11 pr-16"
+                      />
+
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
                         {form.energyAdjustmentType === "percentage"
                           ? "%"
                           : "kcal"}
                       </span>
-                    </p>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            </aside>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Actions */}
+            <div className="flex justify-end">
+              <Button
+                size="lg"
+                disabled={saving || !isMacroValid}
+                className="min-w-44 gap-2"
+                onClick={handleSave}
+              >
+                <Save className="size-4" />
+
+                {saving ? "Guardando..." : "Guardar cambios"}
+              </Button>
+            </div>
           </div>
-        )}
-      </div>
+
+          {/* Summary */}
+          <aside>
+            <Card className="overflow-hidden xl:sticky xl:top-6">
+              <CardHeader className="bg-nutri-cream/70">
+                <CardTitle className="text-xl">Resumen</CardTitle>
+
+                <p className="text-sm text-muted-foreground">
+                  Configuración actual del paciente.
+                </p>
+              </CardHeader>
+
+              <CardContent className="space-y-6 pt-6">
+                {/* Donut */}
+                <MacroDonut
+                  protein={Number(form.proteinPercentage || 0)}
+                  carbohydrates={Number(form.carbohydratePercentage || 0)}
+                  fat={Number(form.fatPercentage || 0)}
+                />
+
+                <Separator />
+
+                <div className="space-y-4">
+                  <SummaryRow
+                    label="Proteína"
+                    value={`${form.proteinPercentage}%`}
+                    indicator="bg-nutri-cyan"
+                  />
+
+                  <SummaryRow
+                    label="Carbohidratos"
+                    value={`${form.carbohydratePercentage}%`}
+                    indicator="bg-nutri-navy"
+                  />
+
+                  <SummaryRow
+                    label="Grasas"
+                    value={`${form.fatPercentage}%`}
+                    indicator="bg-nutri-pink"
+                  />
+                </div>
+
+                <Separator />
+
+                <div className="rounded-2xl bg-nutri-cyan/15 p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Hidratación
+                  </p>
+
+                  <p className="mt-1 text-2xl font-bold text-nutri-navy">
+                    {form.waterMlPerKg}
+                    <span className="ml-1 text-sm font-medium">ml/kg</span>
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-nutri-pink/15 p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Ajuste energético
+                  </p>
+
+                  <p className="mt-1 text-2xl font-bold text-nutri-navy">
+                    {form.energyAdjustmentValue}
+                    <span className="ml-1 text-sm font-medium">
+                      {form.energyAdjustmentType === "percentage"
+                        ? "%"
+                        : "kcal"}
+                    </span>
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </aside>
+        </div>
+      )}
+    </div>
   );
 }
 
