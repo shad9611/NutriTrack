@@ -7,8 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
-  Calculator,
-  LayoutDashboard,
+  Settings,
   LineChart,
   LogOut,
   Menu,
@@ -20,6 +19,7 @@ import {
   UtensilsCrossed,
   Users,
   X,
+  LayoutDashboard
 } from "lucide-react";
 
 import { useAuth } from "@/lib/auth-context";
@@ -58,10 +58,10 @@ const navigation = [
     icon: LineChart,
   },
   {
-    name: "Cálculo de requerimientos",
-    href: "/dashboard/requirements-calculations",
-    icon: Calculator,
-  },
+    name: "Configuracion",
+    href: "/dashboard/settings",
+    icon: Settings,
+  }
 ];
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {

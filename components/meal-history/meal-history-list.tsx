@@ -13,7 +13,7 @@ import { MealHistoryDialog } from "./meal-history-dialog"
 import { MealChangeHistoryDialog } from "./meal-change-history-dialog"
 
 export function MealHistoryList() {
-  const { mealHistory, deleteMealHistory } = useMealHistory()
+  const { mealHistory, deleteMealHistory, loading, error } = useMealHistory()
   const { patients } = usePatients()
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedPatient, setSelectedPatient] = useState<string>("all")
@@ -28,9 +28,17 @@ export function MealHistoryList() {
     return matchesSearch && matchesPatient
   })
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (confirm("¿Estás seguro de eliminar esta comida del historial?")) {
-      deleteMealHistory(id)
+      try {
+        await deleteMealHistory(id)
+      } catch (deleteError) {
+        alert(
+          deleteError instanceof Error
+            ? deleteError.message
+            : "No fue posible eliminar la comida",
+        )
+      }
     }
   }
 
@@ -50,7 +58,7 @@ export function MealHistoryList() {
           <SelectContent>
             <SelectItem value="all">Todos los pacientes</SelectItem>
             {patients.map((patient) => (
-              <SelectItem key={patient.id} value={patient.id}>
+              <SelectItem key={patient.id} value={String(patient.id)}>
                 {patient.name}
               </SelectItem>
             ))}
@@ -58,7 +66,17 @@ export function MealHistoryList() {
         </Select>
       </div>
 
-      {filteredMeals.length === 0 ? (
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      {loading ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Cargando historial de comidas...
+        </p>
+      ) : filteredMeals.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Clock className="h-12 w-12 text-muted-foreground mb-4" />
@@ -76,7 +94,9 @@ export function MealHistoryList() {
                     <CardTitle className="text-lg">{meal.name}</CardTitle>
                     <CardDescription className="flex items-center gap-1 text-xs">
                       <User className="h-3 w-3" />
-                      {meal.patientName}
+                      {patients.find(
+                        (patient) => String(patient.id) === meal.patientId,
+                      )?.name || meal.patientName || "Paciente"}
                     </CardDescription>
                   </div>
                   <Badge variant="outline" className="flex items-center gap-1">

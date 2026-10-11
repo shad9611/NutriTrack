@@ -3,76 +3,640 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ============================================================
+   BASE THEME
+   ============================================================ */
+
 :root {
-  --background: oklch(0.99 0.005 120);
-  --foreground: oklch(0.15 0.02 240);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.02 240);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.02 240);
-  --primary: oklch(0.55 0.18 165);
-  --primary-foreground: oklch(0.99 0.005 120);
-  --secondary: oklch(0.95 0.01 120);
-  --secondary-foreground: oklch(0.15 0.02 240);
-  --muted: oklch(0.96 0.01 120);
-  --muted-foreground: oklch(0.5 0.02 240);
-  --accent: oklch(0.94 0.02 165);
-  --accent-foreground: oklch(0.15 0.02 240);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.99 0.005 120);
-  --border: oklch(0.9 0.01 120);
-  --input: oklch(0.9 0.01 120);
-  --ring: oklch(0.55 0.18 165);
-  --chart-1: oklch(0.55 0.18 165);
-  --chart-2: oklch(0.65 0.2 210);
-  --chart-3: oklch(0.7 0.15 140);
-  --chart-4: oklch(0.6 0.22 280);
-  --chart-5: oklch(0.75 0.2 90);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.99 0.005 120);
-  --sidebar-foreground: oklch(0.15 0.02 240);
-  --sidebar-primary: oklch(0.55 0.18 165);
-  --sidebar-primary-foreground: oklch(0.99 0.005 120);
-  --sidebar-accent: oklch(0.95 0.01 120);
-  --sidebar-accent-foreground: oklch(0.15 0.02 240);
-  --sidebar-border: oklch(0.9 0.01 120);
-  --sidebar-ring: oklch(0.55 0.18 165);
+  --radius: 0.75rem;
+
+  /*
+   * GREEN = DEFAULT
+   *
+   * El tema verde es la identidad principal de NutriTrack.
+   */
+
+  --background: #edf7f0;
+  --foreground: #173b28;
+
+  --card: #ffffff;
+  --card-foreground: #173b28;
+
+  --popover: #ffffff;
+  --popover-foreground: #173b28;
+
+  --primary: #4caf70;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e4f1e8;
+  --secondary-foreground: #245c3a;
+
+  --muted: #e4f1e8;
+  --muted-foreground: #66786d;
+
+  --accent: #9bd5ad;
+  --accent-foreground: #173b28;
+
+  --destructive: #d9534f;
+  --destructive-foreground: #ffffff;
+
+  --border: #cfe3d5;
+  --input: #cfe3d5;
+
+  --ring: #4caf70;
+
+  --chart-1: #4caf70;
+  --chart-2: #78c997;
+  --chart-3: #2f7d4a;
+  --chart-4: #e8b86a;
+  --chart-5: #8dbb91;
+
+  --sidebar: #e4f1e8;
+  --sidebar-foreground: #173b28;
+
+  --sidebar-primary: #4caf70;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #c9e7d1;
+  --sidebar-accent-foreground: #173b28;
+
+  --sidebar-border: #cfe3d5;
+  --sidebar-ring: #4caf70;
+
+  /* NutriTrack */
+  --nutri-navy: #173b28;
+  --nutri-cyan: #78c997;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #f5faf6;
+  --nutri-surface: #e4f1e8;
+  --nutri-page: #edf7f0;
 }
 
-.dark {
-  --background: oklch(0.12 0.01 240);
-  --foreground: oklch(0.98 0.005 120);
-  --card: oklch(0.14 0.01 240);
-  --card-foreground: oklch(0.98 0.005 120);
-  --popover: oklch(0.14 0.01 240);
-  --popover-foreground: oklch(0.98 0.005 120);
-  --primary: oklch(0.6 0.2 165);
-  --primary-foreground: oklch(0.12 0.01 240);
-  --secondary: oklch(0.2 0.02 240);
-  --secondary-foreground: oklch(0.98 0.005 120);
-  --muted: oklch(0.18 0.02 240);
-  --muted-foreground: oklch(0.65 0.02 240);
-  --accent: oklch(0.22 0.03 165);
-  --accent-foreground: oklch(0.98 0.005 120);
-  --destructive: oklch(0.55 0.24 27);
-  --destructive-foreground: oklch(0.98 0.005 120);
-  --border: oklch(0.22 0.02 240);
-  --input: oklch(0.22 0.02 240);
-  --ring: oklch(0.6 0.2 165);
-  --chart-1: oklch(0.6 0.2 165);
-  --chart-2: oklch(0.7 0.22 210);
-  --chart-3: oklch(0.75 0.18 140);
-  --chart-4: oklch(0.65 0.24 280);
-  --chart-5: oklch(0.8 0.22 90);
-  --sidebar: oklch(0.14 0.01 240);
-  --sidebar-foreground: oklch(0.98 0.005 120);
-  --sidebar-primary: oklch(0.6 0.2 165);
-  --sidebar-primary-foreground: oklch(0.12 0.01 240);
-  --sidebar-accent: oklch(0.2 0.02 240);
-  --sidebar-accent-foreground: oklch(0.98 0.005 120);
-  --sidebar-border: oklch(0.22 0.02 240);
-  --sidebar-ring: oklch(0.6 0.2 165);
+/* ============================================================
+   PINK
+   ============================================================ */
+
+html[data-theme="pink"] {
+  --background: #fff1f6;
+  --foreground: #54263b;
+
+  --card: #fffafc;
+  --card-foreground: #54263b;
+
+  --popover: #fffafc;
+  --popover-foreground: #54263b;
+
+  --primary: #ef79a8;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f8dce8;
+  --secondary-foreground: #713b55;
+
+  --muted: #f8dce8;
+  --muted-foreground: #806875;
+
+  --accent: #f3a6c3;
+  --accent-foreground: #54263b;
+
+  --border: #efd0dd;
+  --input: #efd0dd;
+
+  --ring: #ef79a8;
+
+  --chart-1: #ef79a8;
+  --chart-2: #f3a6c3;
+  --chart-3: #b94d7c;
+  --chart-4: #e8b86a;
+  --chart-5: #8dbb91;
+
+  --sidebar: #f8dce8;
+  --sidebar-foreground: #54263b;
+
+  --sidebar-primary: #ef79a8;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #f3c0d5;
+  --sidebar-accent-foreground: #54263b;
+
+  --sidebar-border: #efd0dd;
+  --sidebar-ring: #ef79a8;
+
+  --nutri-navy: #54263b;
+  --nutri-cyan: #ef9fc0;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #fff7fa;
+  --nutri-surface: #f8dce8;
+  --nutri-page: #fff1f6;
 }
+
+/* ============================================================
+   GREEN
+   ============================================================ */
+
+html[data-theme="green"] {
+  --background: #edf7f0;
+  --foreground: #173b28;
+
+  --card: #ffffff;
+  --card-foreground: #173b28;
+
+  --popover: #ffffff;
+  --popover-foreground: #173b28;
+
+  --primary: #4caf70;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e4f1e8;
+  --secondary-foreground: #245c3a;
+
+  --muted: #e4f1e8;
+  --muted-foreground: #66786d;
+
+  --accent: #9bd5ad;
+  --accent-foreground: #173b28;
+
+  --border: #cfe3d5;
+  --input: #cfe3d5;
+
+  --ring: #4caf70;
+
+  --chart-1: #4caf70;
+  --chart-2: #78c997;
+  --chart-3: #2f7d4a;
+  --chart-4: #e8b86a;
+  --chart-5: #8dbb91;
+
+  --sidebar: #e4f1e8;
+  --sidebar-foreground: #173b28;
+
+  --sidebar-primary: #4caf70;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #c9e7d1;
+  --sidebar-accent-foreground: #173b28;
+
+  --sidebar-border: #cfe3d5;
+  --sidebar-ring: #4caf70;
+
+  --nutri-navy: #173b28;
+  --nutri-cyan: #78c997;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #f5faf6;
+  --nutri-surface: #e4f1e8;
+  --nutri-page: #edf7f0;
+}
+
+/* ============================================================
+   BLUE
+   ============================================================ */
+
+html[data-theme="blue"] {
+  --background: #eef4ff;
+  --foreground: #1f3157;
+
+  --card: #ffffff;
+  --card-foreground: #1f3157;
+
+  --popover: #ffffff;
+  --popover-foreground: #1f3157;
+
+  --primary: #4f7cff;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e1e9ff;
+  --secondary-foreground: #304c91;
+
+  --muted: #e1e9ff;
+  --muted-foreground: #68738d;
+
+  --accent: #9db5ff;
+  --accent-foreground: #1f3157;
+
+  --border: #d0dcf7;
+  --input: #d0dcf7;
+
+  --ring: #4f7cff;
+
+  --chart-1: #4f7cff;
+  --chart-2: #7c9cff;
+  --chart-3: #3158c7;
+  --chart-4: #e8b86a;
+  --chart-5: #8dbb91;
+
+  --sidebar: #e1e9ff;
+  --sidebar-foreground: #1f3157;
+
+  --sidebar-primary: #4f7cff;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #c8d5ff;
+  --sidebar-accent-foreground: #1f3157;
+
+  --sidebar-border: #d0dcf7;
+  --sidebar-ring: #4f7cff;
+
+  --nutri-navy: #1f3157;
+  --nutri-cyan: #7ba5ff;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #f6f8ff;
+  --nutri-surface: #e1e9ff;
+  --nutri-page: #eef4ff;
+}
+
+/* ============================================================
+   PURPLE
+   ============================================================ */
+
+html[data-theme="purple"] {
+  --background: #f5f0ff;
+  --foreground: #382653;
+
+  --card: #ffffff;
+  --card-foreground: #382653;
+
+  --popover: #ffffff;
+  --popover-foreground: #382653;
+
+  --primary: #8b5cf6;
+  --primary-foreground: #ffffff;
+
+  --secondary: #ebe2ff;
+  --secondary-foreground: #5b3b9c;
+
+  --muted: #ebe2ff;
+  --muted-foreground: #756b86;
+
+  --accent: #b59af9;
+  --accent-foreground: #382653;
+
+  --border: #ddd1f4;
+  --input: #ddd1f4;
+
+  --ring: #8b5cf6;
+
+  --chart-1: #8b5cf6;
+  --chart-2: #aa88f7;
+  --chart-3: #6740bd;
+  --chart-4: #e8b86a;
+  --chart-5: #8dbb91;
+
+  --sidebar: #ebe2ff;
+  --sidebar-foreground: #382653;
+
+  --sidebar-primary: #8b5cf6;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #d8c9fa;
+  --sidebar-accent-foreground: #382653;
+
+  --sidebar-border: #ddd1f4;
+  --sidebar-ring: #8b5cf6;
+
+  --nutri-navy: #382653;
+  --nutri-cyan: #a98cf4;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #faf8ff;
+  --nutri-surface: #ebe2ff;
+  --nutri-page: #f5f0ff;
+}
+
+/* ============================================================
+   ORANGE
+   ============================================================ */
+
+html[data-theme="orange"] {
+  --background: #fff6e8;
+  --foreground: #55351c;
+
+  --card: #fffdf9;
+  --card-foreground: #55351c;
+
+  --popover: #fffdf9;
+  --popover-foreground: #55351c;
+
+  --primary: #f59e0b;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f9e7c7;
+  --secondary-foreground: #80551e;
+
+  --muted: #f9e7c7;
+  --muted-foreground: #817362;
+
+  --accent: #f7c66b;
+  --accent-foreground: #55351c;
+
+  --border: #ecd9b8;
+  --input: #ecd9b8;
+
+  --ring: #f59e0b;
+
+  --chart-1: #f59e0b;
+  --chart-2: #f7bd4d;
+  --chart-3: #c77900;
+  --chart-4: #ef79a8;
+  --chart-5: #8dbb91;
+
+  --sidebar: #f9e7c7;
+  --sidebar-foreground: #55351c;
+
+  --sidebar-primary: #f59e0b;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #f5d7a3;
+  --sidebar-accent-foreground: #55351c;
+
+  --sidebar-border: #ecd9b8;
+  --sidebar-ring: #f59e0b;
+
+  --nutri-navy: #55351c;
+  --nutri-cyan: #f5bf62;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #fffaf0;
+  --nutri-surface: #f9e7c7;
+  --nutri-page: #fff6e8;
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+
+.dark {
+  --background: #101b16;
+  --foreground: #edf7f0;
+
+  --card: #17271e;
+  --card-foreground: #edf7f0;
+
+  --popover: #17271e;
+  --popover-foreground: #edf7f0;
+
+  --secondary: #20372a;
+  --secondary-foreground: #edf7f0;
+
+  --muted: #20372a;
+  --muted-foreground: #a8b8ae;
+
+  --accent: #315d43;
+  --accent-foreground: #edf7f0;
+
+  --destructive: #e06460;
+  --destructive-foreground: #ffffff;
+
+  --border: #304a3a;
+  --input: #304a3a;
+
+  --sidebar: #132119;
+  --sidebar-foreground: #edf7f0;
+
+  --sidebar-accent: #284735;
+  --sidebar-accent-foreground: #edf7f0;
+
+  --sidebar-border: #304a3a;
+
+  --nutri-cream: #edf7f0;
+}
+
+/* ============================================================
+   DARK + COLOR VARIANTS
+   ============================================================ */
+
+.dark[data-theme="pink"] {
+  --background: #24151d;
+  --foreground: #fff1f6;
+
+  --card: #321d28;
+  --card-foreground: #fff1f6;
+
+  --popover: #321d28;
+  --popover-foreground: #fff1f6;
+
+  --primary: #ef79a8;
+  --primary-foreground: #ffffff;
+
+  --secondary: #492838;
+  --secondary-foreground: #fff1f6;
+
+  --muted: #492838;
+  --muted-foreground: #cbb1bd;
+
+  --accent: #7d3d5c;
+  --accent-foreground: #fff1f6;
+
+  --border: #5b3345;
+  --input: #5b3345;
+
+  --ring: #ef79a8;
+
+  --sidebar: #2b1922;
+  --sidebar-foreground: #fff1f6;
+  --sidebar-primary: #ef79a8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #522c3d;
+  --sidebar-accent-foreground: #fff1f6;
+  --sidebar-border: #5b3345;
+  --sidebar-ring: #ef79a8;
+
+  --nutri-navy: #fff1f6;
+  --nutri-cyan: #f3a6c3;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #fff1f6;
+  --nutri-surface: #492838;
+  --nutri-page: #24151d;
+}
+
+.dark[data-theme="green"] {
+  /*
+   * Green / Dark
+   *
+   * Verde oscuro elegante, manteniendo suficiente contraste
+   * para que siga sintiéndose como el tema verde.
+   */
+
+  --background: #0d1b13;
+  --foreground: #e8f5ec;
+
+  --card: #14271c;
+  --card-foreground: #e8f5ec;
+
+  --popover: #14271c;
+  --popover-foreground: #e8f5ec;
+
+  --primary: #55c77d;
+  --primary-foreground: #0b1a10;
+
+  --secondary: #1d3827;
+  --secondary-foreground: #e8f5ec;
+
+  --muted: #1d3827;
+  --muted-foreground: #a8bcae;
+
+  --accent: #2d6040;
+  --accent-foreground: #e8f5ec;
+
+  --destructive: #e06460;
+  --destructive-foreground: #ffffff;
+
+  --border: #2d4936;
+  --input: #2d4936;
+
+  --ring: #55c77d;
+
+  --chart-1: #55c77d;
+  --chart-2: #78d49a;
+  --chart-3: #2f8a50;
+  --chart-4: #e8b86a;
+  --chart-5: #9bc7a4;
+
+  --sidebar: #102218;
+  --sidebar-foreground: #e8f5ec;
+
+  --sidebar-primary: #55c77d;
+  --sidebar-primary-foreground: #0b1a10;
+
+  --sidebar-accent: #234731;
+  --sidebar-accent-foreground: #e8f5ec;
+
+  --sidebar-border: #2d4936;
+  --sidebar-ring: #55c77d;
+
+  --nutri-navy: #e8f5ec;
+  --nutri-cyan: #78d49a;
+  --nutri-pink: #ef79a8;
+  --nutri-cream: #e8f5ec;
+  --nutri-surface: #1d3827;
+  --nutri-page: #0d1b13;
+}
+
+.dark[data-theme="blue"] {
+  --background: #111a2c;
+  --foreground: #eef4ff;
+
+  --card: #192640;
+  --card-foreground: #eef4ff;
+
+  --popover: #192640;
+  --popover-foreground: #eef4ff;
+
+  --primary: #6d94ff;
+  --primary-foreground: #ffffff;
+
+  --secondary: #243554;
+  --secondary-foreground: #eef4ff;
+
+  --muted: #243554;
+  --muted-foreground: #aeb9ce;
+
+  --accent: #304d85;
+  --accent-foreground: #eef4ff;
+
+  --border: #344b70;
+  --input: #344b70;
+
+  --ring: #6d94ff;
+
+  --sidebar: #141f35;
+  --sidebar-foreground: #eef4ff;
+  --sidebar-primary: #6d94ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2a4168;
+  --sidebar-accent-foreground: #eef4ff;
+  --sidebar-border: #344b70;
+  --sidebar-ring: #6d94ff;
+
+  --nutri-navy: #eef4ff;
+  --nutri-cyan: #7ba5ff;
+  --nutri-surface: #243554;
+  --nutri-page: #111a2c;
+}
+
+.dark[data-theme="purple"] {
+  --background: #1b1427;
+  --foreground: #f5f0ff;
+
+  --card: #291d3b;
+  --card-foreground: #f5f0ff;
+
+  --popover: #291d3b;
+  --popover-foreground: #f5f0ff;
+
+  --primary: #a47aff;
+  --primary-foreground: #ffffff;
+
+  --secondary: #38294f;
+  --secondary-foreground: #f5f0ff;
+
+  --muted: #38294f;
+  --muted-foreground: #bbb0ca;
+
+  --accent: #573c7e;
+  --accent-foreground: #f5f0ff;
+
+  --border: #4b3963;
+  --input: #4b3963;
+
+  --ring: #a47aff;
+
+  --sidebar: #21172f;
+  --sidebar-foreground: #f5f0ff;
+  --sidebar-primary: #a47aff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #493464;
+  --sidebar-accent-foreground: #f5f0ff;
+  --sidebar-border: #4b3963;
+  --sidebar-ring: #a47aff;
+
+  --nutri-navy: #f5f0ff;
+  --nutri-cyan: #b59af9;
+  --nutri-surface: #38294f;
+  --nutri-page: #1b1427;
+}
+
+.dark[data-theme="orange"] {
+  --background: #241a0f;
+  --foreground: #fff6e8;
+
+  --card: #332516;
+  --card-foreground: #fff6e8;
+
+  --popover: #332516;
+  --popover-foreground: #fff6e8;
+
+  --primary: #f7ad28;
+  --primary-foreground: #241a0f;
+
+  --secondary: #49351e;
+  --secondary-foreground: #fff6e8;
+
+  --muted: #49351e;
+  --muted-foreground: #c7b9a4;
+
+  --accent: #76551f;
+  --accent-foreground: #fff6e8;
+
+  --border: #5d4728;
+  --input: #5d4728;
+
+  --ring: #f7ad28;
+
+  --sidebar: #2b1f11;
+  --sidebar-foreground: #fff6e8;
+  --sidebar-primary: #f7ad28;
+  --sidebar-primary-foreground: #241a0f;
+  --sidebar-accent: #55401f;
+  --sidebar-accent-foreground: #fff6e8;
+  --sidebar-border: #5d4728;
+  --sidebar-ring: #f7ad28;
+
+  --nutri-navy: #fff6e8;
+  --nutri-cyan: #f5bf62;
+  --nutri-surface: #49351e;
+  --nutri-page: #241a0f;
+}
+
+/* ============================================================
+   TAILWIND / SHADCN TOKENS
+   ============================================================ */
 
 @theme inline {
   --font-sans: var(--font-inter), sans-serif;
@@ -80,28 +644,61 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-nutri-navy: var(--nutri-navy);
+  --color-nutri-cyan: var(--nutri-cyan);
+  --color-nutri-pink: var(--nutri-pink);
+  --color-nutri-cream: var(--nutri-cream);
+  --color-nutri-surface: var(--nutri-surface);
+  --color-nutri-page: var(--nutri-page);
 }
 
+/* ============================================================
+   BASE
+   ============================================================ */
+
 @layer base {
+  * {
+    @apply border-border;
+  }
+
   html {
     font-family: var(--font-inter), sans-serif;
+    background: var(--background);
   }
 
   body {
@@ -118,7 +715,17 @@
   h4,
   h5,
   h6 {
+    color: var(--nutri-navy);
     letter-spacing: -0.03em;
     font-weight: 700;
+  }
+
+  .dark h1,
+  .dark h2,
+  .dark h3,
+  .dark h4,
+  .dark h5,
+  .dark h6 {
+    color: var(--foreground);
   }
 }

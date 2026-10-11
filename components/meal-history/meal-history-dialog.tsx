@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { FieldError, errorFieldClass } from "@/components/ui/field-error"
 import { cn } from "@/lib/utils"
+import { useToast } from "@/hooks/use-toast"
 
 interface MealHistoryDialogProps {
   open: boolean
@@ -21,6 +22,7 @@ interface MealHistoryDialogProps {
 export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDialogProps) {
   const { addMealToHistory, updateMealHistory, mealHistory } = useMealHistory()
   const { patients } = usePatients()
+  const { toast } = useToast()
 
   const [formData, setFormData] = useState({
     patientId: "",
@@ -37,6 +39,7 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [saving, setSaving] = useState(false)
 
   const isEditing = !!mealId
 
@@ -89,31 +92,57 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validate()) return
 
-    if (isEditing && mealId) {
-      const patient = patients.find((p) => p.id === formData.patientId)
-      updateMealHistory(
-        mealId,
-        {
-          ...formData,
-          patientName: patient?.name || "",
-        },
-        changeData.reason,
-        changeData.description,
-      )
-    } else {
-      const patient = patients.find((p) => p.id === formData.patientId)
-      if (patient) {
-        addMealToHistory({
+    const patient = patients.find((p) => String(p.id) === formData.patientId)
+    if (!patient) {
+      toast({
+        title: "Error",
+        description: "No se encontró el paciente seleccionado",
+        variant: "destructive",
+      })
+      return
+    }
+
+    setSaving(true)
+    try {
+      if (isEditing && mealId) {
+        await updateMealHistory(
+          mealId,
+          {
+            ...formData,
+            patientName: patient.name,
+          },
+          changeData.reason,
+          changeData.description,
+        )
+      } else {
+        await addMealToHistory({
           ...formData,
           patientName: patient.name,
         })
       }
+      toast({
+        title: isEditing ? "Comida actualizada" : "Comida agregada",
+        description: isEditing
+          ? "El historial alimenticio se actualizó correctamente"
+          : "La comida se agregó al historial",
+      })
+      onOpenChange(false)
+      resetForm()
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "No fue posible guardar la comida",
+        variant: "destructive",
+      })
+    } finally {
+      setSaving(false)
     }
-    onOpenChange(false)
-    resetForm()
   }
 
   return (
@@ -141,7 +170,7 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
                 </SelectTrigger>
                 <SelectContent>
                   {patients.map((patient) => (
-                    <SelectItem key={patient.id} value={patient.id}>
+                    <SelectItem key={patient.id} value={String(patient.id)}>
                       {patient.name}
                     </SelectItem>
                   ))}
@@ -264,7 +293,9 @@ export function MealHistoryDialog({ open, onOpenChange, mealId }: MealHistoryDia
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button onClick={handleSubmit}>{isEditing ? "Guardar Cambios" : "Agregar al Historial"}</Button>
+            <Button onClick={handleSubmit} disabled={saving}>
+              {saving ? "Guardando..." : isEditing ? "Guardar Cambios" : "Agregar al Historial"}
+            </Button>
           </div>
         </div>
       </DialogContent>

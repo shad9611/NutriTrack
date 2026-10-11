@@ -7,7 +7,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 
 export function ProgressOverview() {
   const { patients } = usePatients()
-  const { progressRecords } = useProgress()
+  const { progressRecords, error } = useProgress()
 
   // Calculate overview statistics
   const totalRecords = progressRecords.length
@@ -18,7 +18,7 @@ export function ProgressOverview() {
           progressRecords.reduce((sum, r) => {
             const patient = patients.find((p) => p.id === r.patientId)
             if (patient && patient.weight && r.weight) {
-              return sum + (Number.parseFloat(r.weight) - Number.parseFloat(patient.weight))
+              return sum + (r.weight - Number.parseFloat(patient.weight))
             }
             return sum
           }, 0) / patientsWithProgress
@@ -51,6 +51,12 @@ export function ProgressOverview() {
 
   return (
     <div className="space-y-6">
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
           <Card key={stat.name}>

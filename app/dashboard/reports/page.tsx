@@ -3,7 +3,6 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
-import { DashboardLayout } from '@/components/dashboard/dashboard-layout'
 import { ReportsOverview } from '@/components/reports/reports-overview'
 
 export default function ReportsPage() {
@@ -28,7 +27,6 @@ export default function ReportsPage() {
   }
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Reportes y Análisis</h1>
@@ -39,6 +37,5 @@ export default function ReportsPage() {
 
         <ReportsOverview />
       </div>
-    </DashboardLayout>
   )
 }

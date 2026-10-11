@@ -37,7 +37,7 @@ export function WeightTrendChart() {
     .map((date) => {
       const dataPoint: Record<string, any> = { date }
       Object.keys(patientData).forEach((patientId) => {
-        const patient = patients.find((p) => p.id === patientId)
+        const patient = patients.find((p) => String(p.id) === patientId)
         const patientName = patient ? patient.name : patientId
         const record = patientData[patientId].find((d) => d.date === date)
         if (record) {
@@ -66,7 +66,7 @@ export function WeightTrendChart() {
         <Tooltip />
         <Legend />
         {Object.keys(patientData).map((patientId, index) => {
-          const patient = patients.find((p) => p.id === patientId)
+          const patient = patients.find((p) => String(p.id) === patientId)
           const patientName = patient ? patient.name : patientId
           return (
             <Line

@@ -20,6 +20,7 @@ import { Plus } from "lucide-react"
 import { useProgress } from "@/lib/progress-context"
 import { FieldError, errorFieldClass } from "@/components/ui/field-error"
 import { cn } from "@/lib/utils"
+import { useToast } from "@/hooks/use-toast"
 
 interface ProgressDialogProps {
   patientId: string
@@ -27,7 +28,9 @@ interface ProgressDialogProps {
 
 export function ProgressDialog({ patientId }: ProgressDialogProps) {
   const { addProgress } = useProgress()
+  const { toast } = useToast()
   const [open, setOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [formData, setFormData] = useState({
     weight: "",
     calories: "",
@@ -45,28 +48,46 @@ export function ProgressDialog({ patientId }: ProgressDialogProps) {
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!validate()) return
 
-    addProgress({
-      patientId,
-      weight: Number.parseFloat(formData.weight),
-      calories: Number.parseInt(formData.calories),
-      satisfaction: Number.parseInt(formData.satisfaction),
-      notes: formData.notes,
-      date: new Date().toISOString(),
-    })
+    setSaving(true)
+    try {
+      await addProgress({
+        patientId: Number(patientId),
+        weight: Number.parseFloat(formData.weight),
+        calories: Number.parseInt(formData.calories, 10),
+        satisfaction: Number.parseInt(formData.satisfaction, 10),
+        notes: formData.notes,
+        date: new Date().toISOString(),
+      })
 
-    setFormData({
-      weight: "",
-      calories: "",
-      satisfaction: "",
-      notes: "",
-    })
-    setErrors({})
-    setOpen(false)
+      setFormData({
+        weight: "",
+        calories: "",
+        satisfaction: "",
+        notes: "",
+      })
+      setErrors({})
+      setOpen(false)
+      toast({
+        title: "Progreso registrado",
+        description: "La medición se guardó correctamente",
+      })
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error
+            ? error.message
+            : "No fue posible guardar el progreso",
+        variant: "destructive",
+      })
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -112,12 +133,12 @@ export function ProgressDialog({ patientId }: ProgressDialogProps) {
               <FieldError message={errors.calories} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="satisfaction">Nivel de satisfacción (1-10)</Label>
+              <Label htmlFor="satisfaction">Nivel de satisfacción (1-5)</Label>
               <Input
                 id="satisfaction"
                 type="number"
                 min="1"
-                max="10"
+                max="5"
                 placeholder="8"
                 value={formData.satisfaction}
                 onChange={(e) => setFormData({ ...formData, satisfaction: e.target.value })}
@@ -141,7 +162,9 @@ export function ProgressDialog({ patientId }: ProgressDialogProps) {
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
-            <Button type="submit">Guardar</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Guardando..." : "Guardar"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

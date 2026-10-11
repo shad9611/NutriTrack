@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
 import { DietList } from "@/components/diets/diet-list"
 import { DietDialog } from "@/components/diets/diet-dialog"
 import { Button } from "@/components/ui/button"
@@ -42,7 +41,6 @@ export default function DietsPage() {
   }
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -58,6 +56,5 @@ export default function DietsPage() {
         <DietList />
         <DietDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
       </div>
-    </DashboardLayout>
   )
 }

@@ -27,7 +27,7 @@ interface PatientDialogProps {
 }
 
 export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProps) {
-  const { addPatient, updatePatient, error } = usePatients()
+  const { createPatient, editPatient, error } = usePatients()
   const isEditing = !!patient
 
   const [formData, setFormData] = useState({
@@ -67,9 +67,9 @@ export function PatientDialog({ open, onOpenChange, patient }: PatientDialogProp
 
     try {
       if (isEditing) {
-        await updatePatient(patient.id, formData)
+        await editPatient(patient.id, formData)
       } else {
-        await addPatient(formData)
+        await createPatient(formData)
       }
     } catch {
       return

@@ -13,19 +13,19 @@ import { Search, TrendingDown, TrendingUp, Minus } from "lucide-react"
 export function PatientProgressList() {
   const router = useRouter()
   const { patients } = usePatients()
-  const { progressRecords } = useProgress()
+  const { progress, loading, error } = useProgress()
   const [searchTerm, setSearchTerm] = useState("")
 
   const patientsWithProgress = patients
     .map((patient) => {
-      const records = progressRecords.filter((r) => r.patientId === patient.id)
+      const records = progress.filter((r) => r.patientId === patient.id)
       const latestRecord = records.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
 
       let trend: "up" | "down" | "stable" = "stable"
       let weightChange = 0
 
       if (latestRecord && patient.weight) {
-        weightChange = Number.parseFloat(latestRecord.weight) - Number.parseFloat(patient.weight)
+        weightChange = Number(latestRecord.weight) - Number.parseFloat(patient.weight)
         if (weightChange > 0.5) trend = "up"
         else if (weightChange < -0.5) trend = "down"
       }
@@ -49,6 +49,12 @@ export function PatientProgressList() {
     <Card>
       <CardContent className="p-6">
         <div className="space-y-4">
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -59,7 +65,11 @@ export function PatientProgressList() {
             />
           </div>
 
-          {patientsWithProgress.length === 0 ? (
+          {loading ? (
+            <p role="status" className="py-8 text-center text-muted-foreground">
+              Cargando progreso...
+            </p>
+          ) : patientsWithProgress.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground">No hay registros de progreso aún</p>
             </div>

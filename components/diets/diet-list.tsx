@@ -14,7 +14,7 @@ import { Search, Calendar, User, Edit } from "lucide-react"
 import { DietDialog } from "./diet-dialog"
 
 export function DietList() {
-  const { diets } = useDiets()
+  const { diets, loading, error } = useDiets()
   const { patients } = usePatients()
   const [searchTerm, setSearchTerm] = useState("")
   const [editDialogOpen, setEditDialogOpen] = useState(false)
@@ -55,7 +55,17 @@ export function DietList() {
           />
         </div>
 
-        {filteredDiets.length === 0 ? (
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
+        {loading ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            Cargando planes alimenticios...
+          </p>
+        ) : filteredDiets.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <p className="text-muted-foreground">No se encontraron planes alimenticios</p>
