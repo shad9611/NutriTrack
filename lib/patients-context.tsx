@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "./api";
+import { useAuth } from "./auth-context";
 
 export interface Patient {
   id: number;
@@ -57,6 +58,12 @@ interface PatientResponse {
   activeDietPlan?: boolean;
 }
 
+type PatientsListResponse =
+  | PatientResponse[]
+  | {
+      items: PatientResponse[];
+    };
+
 export interface NutritionConfigInput {
   proteinPercentage: number;
   carbohydratePercentage: number;
@@ -99,32 +106,62 @@ function toPatient(patient: PatientResponse): Patient {
   };
 }
 
+function getPatientsFromResponse(response: PatientsListResponse): PatientResponse[] {
+  if (Array.isArray(response)) {
+    return response;
+  }
+
+  if (Array.isArray(response.items)) {
+    return response.items;
+  }
+
+  throw new Error("La respuesta de pacientes no tiene un formato reconocido");
+}
+
 export function PatientsProvider({ children }: { children: ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadPatients = async () => {
-      try {
-        const result = await api.get<{
-          items: PatientResponse[];
-        }>("/patients?limit=100");
+    if (authLoading) return;
 
-        setPatients(result.items.map(toPatient));
-      } catch (loadError) {
+    if (!user) {
+      setPatients([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    void api
+      .get<PatientsListResponse>("/patients")
+      .then((result) => {
+        if (!cancelled) {
+          setPatients(getPatientsFromResponse(result).map(toPatient));
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (cancelled) return;
         setError(
           loadError instanceof Error
             ? loadError.message
             : "No fue posible cargar los pacientes",
         );
-      } finally {
-        setLoading(false);
-      }
-    };
+        console.error("Error al cargar los pacientes:", loadError);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-    void loadPatients();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user?.id]);
 
   const createPatient = async (data: PatientInput) => {
     setError(null);

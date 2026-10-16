@@ -5,6 +5,7 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { useDiets } from "@/lib/diets-context"
+import type { Diet } from "@/lib/diets-context"
 import { usePatients } from "@/lib/patients-context"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -18,7 +19,7 @@ export function DietList() {
   const { patients } = usePatients()
   const [searchTerm, setSearchTerm] = useState("")
   const [editDialogOpen, setEditDialogOpen] = useState(false)
-  const [editingDiet, setEditingDiet] = useState<any>(null)
+  const [editingDiet, setEditingDiet] = useState<Diet | null>(null)
 
   const filteredDiets = diets.filter((diet) => {
     const patient = patients.find((p) => p.id === Number(diet.patientId))
@@ -28,7 +29,7 @@ export function DietList() {
     )
   })
 
-  const handleEditDiet = (diet: any, e: React.MouseEvent) => {
+  const handleEditDiet = (diet: Diet, e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
     setEditingDiet(diet)

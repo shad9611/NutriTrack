@@ -10,7 +10,7 @@ import {
 } from "react";
 import { api } from "./api";
 
-interface Meal {
+export interface DietMeal {
   id?: string;
   time: string;
   name: string;
@@ -19,7 +19,7 @@ interface Meal {
   notes: string;
 }
 
-interface Diet {
+export interface Diet {
   id: string;
   name: string;
   patientId: string;
@@ -29,10 +29,12 @@ interface Diet {
   objective: string;
   notes: string;
   status: "active" | "completed";
-  meals: Meal[];
+  meals: DietMeal[];
   createdAt: string;
   templateId?: string;
 }
+
+export type DietInput = Omit<Diet, "id" | "createdAt">;
 
 interface DietMealResponse {
   id: number;
@@ -60,8 +62,6 @@ interface DietResponse {
   dietMeals: DietMealResponse[];
 }
 
-type DietInput = Omit<Diet, "id" | "createdAt">;
-
 interface DietsContextType {
   diets: Diet[];
   loading: boolean;
@@ -79,7 +79,7 @@ interface DietsContextType {
 
 const DietsContext = createContext<DietsContextType | undefined>(undefined);
 
-function toMeal(meal: DietMealResponse): Meal {
+function toMeal(meal: DietMealResponse): DietMeal {
   return {
     id: String(meal.id),
     time: meal.mealTime,
@@ -130,7 +130,7 @@ function toDietPayload(data: Partial<Diet>): Record<string, unknown> {
 }
 
 function toDietMealPayload(
-  meal: Meal,
+  meal: DietMeal,
   dietId: number,
   displayOrder: number,
 ): Omit<DietMealResponse, "id"> {
@@ -145,7 +145,7 @@ function toDietMealPayload(
   };
 }
 
-function completeMeals(meals: Meal[] = []): Meal[] {
+function completeMeals(meals: DietMeal[] = []): DietMeal[] {
   return meals.filter(
     (meal) =>
       meal.name.trim() && meal.foods.trim() && meal.calories.trim(),
@@ -184,7 +184,7 @@ export function DietsProvider({ children }: { children: ReactNode }) {
         "/diets",
         toDietPayload(data),
       );
-      const createdMeals: Meal[] = [];
+      const createdMeals: DietMeal[] = [];
 
       for (const [index, meal] of completeMeals(data.meals).entries()) {
         const savedMeal = await api.post<DietMealResponse>(
@@ -229,7 +229,7 @@ export function DietsProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      const savedMeals: Meal[] = [];
+      const savedMeals: DietMeal[] = [];
       for (const [index, meal] of nextMeals.entries()) {
         const payload = toDietMealPayload(meal, updated.id, index);
         const savedMeal = meal.id

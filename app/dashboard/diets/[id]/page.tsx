@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { DietPlanView } from "@/components/diets/diet-plan-view"
 import { useDiets } from "@/lib/diets-context"
+import type { Diet } from "@/lib/diets-context"
 import { Button } from "@/components/ui/button"
 
 export default function DietDetailPage() {
@@ -12,7 +13,7 @@ export default function DietDetailPage() {
   const params = useParams()
   const { user, loading: authLoading } = useAuth()
   const { diets, loading: dietsLoading } = useDiets()
-  const [diet, setDiet] = useState<any>(null)
+  const [diet, setDiet] = useState<Diet | null>(null)
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -21,9 +22,9 @@ export default function DietDetailPage() {
   }, [user, authLoading, router])
 
   useEffect(() => {
-    if (!dietsLoading && params.id) {
+    if (!dietsLoading && typeof params.id === "string") {
       const found = diets.find((d) => d.id === params.id)
-      setDiet(found)
+      setDiet(found ?? null)
     }
   }, [diets, dietsLoading, params.id])
 

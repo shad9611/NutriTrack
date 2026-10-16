@@ -3,6 +3,8 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useDiets } from "@/lib/diets-context"
+import type { Diet } from "@/lib/diets-context"
+import type { Patient } from "@/lib/patients-context"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -21,7 +23,7 @@ import { useToast } from "@/hooks/use-toast"
 import { Plus, Calendar, Edit, Trash2, FileText } from "lucide-react"
 
 interface PatientDietTabProps {
-  patient: any
+  patient: Patient
 }
 
 export function PatientDietTab({ patient }: PatientDietTabProps) {
@@ -37,7 +39,7 @@ export function PatientDietTab({ patient }: PatientDietTabProps) {
 
   const [assignOpen, setAssignOpen] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState("")
-  const [editingDiet, setEditingDiet] = useState<any>(null)
+  const [editingDiet, setEditingDiet] = useState<Diet | null>(null)
   const [editOpen, setEditOpen] = useState(false)
 
   const patientDiets = getDietsByPatient(patient.id)
@@ -83,7 +85,7 @@ export function PatientDietTab({ patient }: PatientDietTabProps) {
     }
   }
 
-  const handleEdit = (diet: any) => {
+  const handleEdit = (diet: Diet) => {
     setEditingDiet(diet)
     setEditOpen(true)
   }

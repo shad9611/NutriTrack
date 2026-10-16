@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { usePatients } from "@/lib/patients-context"
 import { useDiets } from "@/lib/diets-context"
+import type { Diet } from "@/lib/diets-context"
 import { useToast } from "@/hooks/use-toast"
 import { generateDietPDF } from "@/lib/pdf-generator"
 import { Button } from "@/components/ui/button"
@@ -22,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog"
 
 interface DietPlanViewProps {
-  diet: any
+  diet: Diet
 }
 
 export function DietPlanView({ diet }: DietPlanViewProps) {
@@ -176,7 +177,7 @@ export function DietPlanView({ diet }: DietPlanViewProps) {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {diet.meals.map((meal: any, index: number) => (
+              {diet.meals.map((meal, index) => (
                 <div key={index} className="rounded-lg border border-border p-4">
                   <div className="flex items-start justify-between mb-3">
                     <div>

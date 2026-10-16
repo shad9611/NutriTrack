@@ -10,7 +10,7 @@ import { Avatar } from "@/components/ui/avatar"
 import { Search, Mail, Phone } from "lucide-react"
 
 export function PatientList() {
-  const { patients } = usePatients()
+  const { patients, loading, error } = usePatients()
   const [searchTerm, setSearchTerm] = useState("")
 
   const filteredPatients = patients.filter(
@@ -31,7 +31,17 @@ export function PatientList() {
         />
       </div>
 
-      {filteredPatients.length === 0 ? (
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          No fue posible cargar los pacientes: {error}
+        </p>
+      )}
+
+      {loading ? (
+        <p role="status" className="py-8 text-center text-sm text-muted-foreground">
+          Cargando pacientes...
+        </p>
+      ) : filteredPatients.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <p className="text-muted-foreground">No se encontraron pacientes</p>
