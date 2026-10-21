@@ -5,10 +5,6 @@ import { useEffect, useMemo } from "react"
 import { useRouter, useParams } from "next/navigation"
 import {
   UserRound,
-  Mail,
-  Phone,
-  Calendar,
-  Ruler,
   Weight,
   Target,
   HeartPulse,
@@ -17,8 +13,6 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { PatientHeader } from "@/components/patients/patient-header"
-import { PatientTabs } from "@/components/patients/patient-tabs"
 import { useAuth } from "@/lib/auth-context"
 import { usePatients } from "@/lib/patients-context"
 
@@ -120,9 +114,6 @@ export default function PatientDetailPage() {
 
   return (
     <div className="space-y-6">
-      <PatientHeader patient={patient} />
-      <PatientTabs patient={patient} />
-
       <div>
         <h1 className="text-2xl font-bold tracking-tight">
           Información general

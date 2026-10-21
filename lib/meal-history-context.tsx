@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "./api";
+import { useAuth } from "./auth-context";
 
 export interface MealChange {
   date: string;
@@ -134,6 +135,7 @@ export function MealHistoryProvider({
 }: {
   children: ReactNode;
 }) {
+  const { user, loading: authLoading } = useAuth();
   const [mealHistory, setMealHistory] = useState<MealHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -144,13 +146,33 @@ export function MealHistoryProvider({
   }, []);
 
   useEffect(() => {
+    if (authLoading) return;
+
+    if (!user) {
+      setMealHistory([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
     void loadMealHistory()
       .catch((loadError: unknown) => {
+        if (cancelled) return;
         setError(getErrorMessage(loadError));
         console.error("Error al cargar el historial de comidas:", loadError);
       })
-      .finally(() => setLoading(false));
-  }, [loadMealHistory]);
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user?.id, loadMealHistory]);
 
   const addMealToHistory = async (
     meal: NewMealHistory,

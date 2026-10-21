@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "./api";
+import { useAuth } from "./auth-context";
 
 export interface Progress {
   id: number;
@@ -103,6 +104,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
   const [progress, setProgress] = useState<Progress[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -113,13 +115,33 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (authLoading) return;
+
+    if (!user) {
+      setProgress([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
     void loadProgress()
       .catch((loadError: unknown) => {
+        if (cancelled) return;
         setError(getErrorMessage(loadError));
         console.error("Error al cargar el progreso:", loadError);
       })
-      .finally(() => setLoading(false));
-  }, [loadProgress]);
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user?.id, loadProgress]);
 
   const addProgress = async (
     data: CreateProgressDto,

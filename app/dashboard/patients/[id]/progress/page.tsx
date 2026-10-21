@@ -17,8 +17,6 @@ import { useAuth } from "@/lib/auth-context";
 import { usePatients } from "@/lib/patients-context";
 import { useProgress } from "@/lib/progress-context";
 
-import { PatientHeader } from "@/components/patients/patient-header";
-import { PatientTabs } from "@/components/patients/patient-tabs";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -129,10 +127,6 @@ export default function PatientProgressPage() {
 
   return (
     <div className="space-y-6">
-      <PatientHeader patient={patient} />
-
-      <PatientTabs patient={patient} />
-
       {progressError && (
         <p role="alert" className="text-sm text-destructive">
           {progressError}

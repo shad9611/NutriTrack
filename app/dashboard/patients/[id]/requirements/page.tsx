@@ -1,15 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { PatientHeader } from "@/components/patients/patient-header";
-import { PatientTabs } from "@/components/patients/patient-tabs";
 import { RequirementsCalculation } from "@/components/requirements-calculation/calculates";
 import { useAuth } from "@/lib/auth-context";
 import {
-  Patient,
   PatientNutritionConfig,
   usePatients,
 } from "@/lib/patients-context";
@@ -26,7 +23,10 @@ export default function PatientRequirementsPage() {
     getNutritionConfig,
   } = usePatients();
 
-  const [patient, setPatient] = useState<any>(null);
+  const patient = useMemo(
+    () => patients.find((item) => item.id === Number(params.id)) ?? null,
+    [patients, params.id],
+  );
   const [config, setConfig] = useState<PatientNutritionConfig | null>(null);
 
   useEffect(() => {
@@ -34,14 +34,6 @@ export default function PatientRequirementsPage() {
       router.push("/login");
     }
   }, [user, authLoading, router]);
-
-  useEffect(() => {
-    if (patientsLoading || !params.id) return;
-
-    const found = patients.find((patient) => patient.id === Number(params.id));
-
-    setPatient(found ?? null);
-  }, [patients, patientsLoading, params.id]);
 
   useEffect(() => {
     if (!patient) return;
@@ -92,10 +84,16 @@ export default function PatientRequirementsPage() {
 
   return (
       <div className="space-y-6">
-        <PatientHeader patient={patient} />
-        <PatientTabs patient={patient} />
-
-        <RequirementsCalculation patient={patient} nutritionConfig={config} />
+        <RequirementsCalculation
+          patient={{
+            name: patient.name,
+            age: patient.age ? Number(patient.age) : undefined,
+            height: patient.height ? Number(patient.height) : undefined,
+            weight: patient.weight ? Number(patient.weight) : undefined,
+            gender: patient.gender,
+          }}
+          nutritionConfig={config}
+        />
       </div>
   );
 }

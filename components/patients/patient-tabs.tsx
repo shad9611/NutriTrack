@@ -1,7 +1,8 @@
 
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface PatientTabsProps {
@@ -11,7 +12,6 @@ interface PatientTabsProps {
 }
 
 export function PatientTabs({ patient }: PatientTabsProps) {
-  const router = useRouter();
   const pathname = usePathname();
 
   const basePath = `/dashboard/patients/${patient.id}`;
@@ -38,23 +38,25 @@ export function PatientTabs({ patient }: PatientTabsProps) {
   return (
     <Tabs
       value={activeTab}
-      onValueChange={(value) => {
-        const route = routes[value];
-
-        if (route) {
-          router.push(route);
-        }
-      }}
       className="w-full"
     >
       <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
-        <TabsTrigger value="overview">Información general</TabsTrigger>
-        <TabsTrigger value="requirements">Requerimientos</TabsTrigger>
-        <TabsTrigger value="diet">Plan alimenticio</TabsTrigger>
-        <TabsTrigger value="progress">Progreso</TabsTrigger>
-        <TabsTrigger value="configuration">Configuración</TabsTrigger>
+        <TabsTrigger value="overview" asChild>
+          <Link href={routes.overview}>Información general</Link>
+        </TabsTrigger>
+        <TabsTrigger value="requirements" asChild>
+          <Link href={routes.requirements}>Requerimientos</Link>
+        </TabsTrigger>
+        <TabsTrigger value="diet" asChild>
+          <Link href={routes.diet}>Plan alimenticio</Link>
+        </TabsTrigger>
+        <TabsTrigger value="progress" asChild>
+          <Link href={routes.progress}>Progreso</Link>
+        </TabsTrigger>
+        <TabsTrigger value="configuration" asChild>
+          <Link href={routes.configuration}>Configuración</Link>
+        </TabsTrigger>
       </TabsList>
     </Tabs>
   );
 }
-

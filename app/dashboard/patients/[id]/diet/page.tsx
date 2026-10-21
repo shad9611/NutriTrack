@@ -7,8 +7,6 @@ import { ArrowLeft, Utensils } from "lucide-react";
 
 import { useAuth } from "@/lib/auth-context";
 import { usePatients } from "@/lib/patients-context";
-import { PatientHeader } from "@/components/patients/patient-header";
-import { PatientTabs } from "@/components/patients/patient-tabs";
 import { PatientDietTab } from "@/components/patients/patient-diet-tab";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -73,10 +71,6 @@ export default function PatientDietPage() {
 
   return (
     <div className="space-y-6">
-      <PatientHeader patient={patient} />
-
-      <PatientTabs patient={patient} />
-
       <div className="flex items-start gap-3">
         <div className="rounded-xl bg-primary/10 p-3">
           <Utensils className="h-6 w-6 text-primary" />

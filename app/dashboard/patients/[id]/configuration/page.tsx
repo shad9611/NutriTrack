@@ -18,8 +18,6 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
-import { PatientHeader } from "@/components/patients/patient-header";
-import { PatientTabs } from "@/components/patients/patient-tabs";
 import {
   PatientNutritionConfig,
   NutritionConfigInput,
@@ -181,10 +179,6 @@ export default function PatientConfigurationPage() {
 
   return (
     <div className="min-h-full space-y-6 p-6">
-      <PatientHeader patient={patient} />
-
-      <PatientTabs patient={patient} />
-
       {/* Header */}
       <div className="pt-2">
         <h1 className="text-2xl font-bold">Parámetros nutricionales</h1>

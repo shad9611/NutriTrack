@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "./api";
+import { useAuth } from "./auth-context";
 
 export interface DietMeal {
   id?: string;
@@ -159,6 +160,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 export function DietsProvider({ children }: { children: ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
   const [diets, setDiets] = useState<Diet[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -169,13 +171,33 @@ export function DietsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (authLoading) return;
+
+    if (!user) {
+      setDiets([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
     void loadDiets()
       .catch((loadError: unknown) => {
+        if (cancelled) return;
         setError(getErrorMessage(loadError));
         console.error("Error al cargar las dietas:", loadError);
       })
-      .finally(() => setLoading(false));
-  }, [loadDiets]);
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user?.id, loadDiets]);
 
   const addDiet = async (data: DietInput): Promise<Diet> => {
     setError(null);
