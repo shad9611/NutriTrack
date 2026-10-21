@@ -47,7 +47,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={inter.variable}>
+    <html lang="es" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+              const root = document.documentElement;
+              const theme = localStorage.getItem("theme");
+              const themeColor = localStorage.getItem("theme-color");
+              const validColors = ["pink", "green", "blue", "purple", "orange"];
+
+              root.classList.toggle("dark", theme === "dark");
+              root.dataset.theme = validColors.includes(themeColor) ? themeColor : "green";
+            })();`,
+          }}
+        />
+      </head>
       <body>
         <ThemeProvider>
           <AuthProvider>

@@ -3,640 +3,600 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ============================================================
-   BASE THEME
-   ============================================================ */
+/* =========================================================
+   NUTRITRACK — SISTEMA DE TEMAS CORREGIDO
+   Temas: green | pink | blue | purple | orange
+   ========================================================= */
 
 :root {
   --radius: 0.75rem;
+}
 
-  /*
-   * GREEN = DEFAULT
-   *
-   * El tema verde es la identidad principal de NutriTrack.
-   */
+/* =========================================================
+   1. GREEN — Verde Herbal Fresco
+   ========================================================= */
 
-  --background: #edf7f0;
-  --foreground: #173b28;
+:root,
+html[data-theme="green"] {
+  color-scheme: light;
+
+  --background: #f3f9f5;
+  --foreground: #0f2e21;
 
   --card: #ffffff;
-  --card-foreground: #173b28;
+  --card-foreground: #0f2e21;
 
   --popover: #ffffff;
-  --popover-foreground: #173b28;
+  --popover-foreground: #0f2e21;
 
-  --primary: #4caf70;
+  --primary: #10b981;
   --primary-foreground: #ffffff;
 
-  --secondary: #e4f1e8;
-  --secondary-foreground: #245c3a;
+  --secondary: #e6f4ed;
+  --secondary-foreground: #0b4f35;
 
-  --muted: #e4f1e8;
-  --muted-foreground: #66786d;
+  --muted: #edf5f0;
+  --muted-foreground: #527967;
 
-  --accent: #9bd5ad;
-  --accent-foreground: #173b28;
+  --accent: #86efac;
+  --accent-foreground: #064e3b;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #d1e7dd;
+  --input: #c4e1d4;
+  --ring: #10b981;
+
+  --chart-1: #10b981;
+  --chart-2: #34d399;
+  --chart-3: #f59e0b;
+  --chart-4: #3b82f6;
+  --chart-5: #ec4899;
+
+  --sidebar: #ebf5f0;
+  --sidebar-foreground: #0f2e21;
+  --sidebar-primary: #10b981;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #d8f0e5;
+  --sidebar-accent-foreground: #064e3b;
+  --sidebar-border: #cee4da;
+  --sidebar-ring: #10b981;
+
+  --nutri-navy: #0f2e21;
+  --nutri-cyan: #34d399;
+  --nutri-pink: #f472b6;
+  --nutri-cream: #e6f4ed;
+  --nutri-surface: #ffffff;
+  --nutri-page: #f3f9f5;
+}
+
+/* =========================================================
+   2. PINK — Light Mode
+   ========================================================= */
+
+html[data-theme="pink"] {
+  color-scheme: light;
+
+  --background: #d8e8ea;
+  --foreground: #10285c;
+
+  --card: #fdf8ec;
+  --card-foreground: #10285c;
+
+  --popover: #fdf8ec;
+  --popover-foreground: #10285c;
+
+  --primary: #ef79a8;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f3ece0;
+  --secondary-foreground: #10285c;
+
+  --muted: #e8e2d5;
+  --muted-foreground: #4a5878;
+
+  --accent: #fbe4ee; /* Hover suave en modo claro */
+  --accent-foreground: #10285c; /* Texto oscuro perfecto para el hover */
 
   --destructive: #d9534f;
   --destructive-foreground: #ffffff;
 
-  --border: #cfe3d5;
-  --input: #cfe3d5;
-
-  --ring: #4caf70;
-
-  --chart-1: #4caf70;
-  --chart-2: #78c997;
-  --chart-3: #2f7d4a;
-  --chart-4: #e8b86a;
-  --chart-5: #8dbb91;
-
-  --sidebar: #e4f1e8;
-  --sidebar-foreground: #173b28;
-
-  --sidebar-primary: #4caf70;
-  --sidebar-primary-foreground: #ffffff;
-
-  --sidebar-accent: #c9e7d1;
-  --sidebar-accent-foreground: #173b28;
-
-  --sidebar-border: #cfe3d5;
-  --sidebar-ring: #4caf70;
-
-  /* NutriTrack */
-  --nutri-navy: #173b28;
-  --nutri-cyan: #78c997;
-  --nutri-pink: #ef79a8;
-  --nutri-cream: #f5faf6;
-  --nutri-surface: #e4f1e8;
-  --nutri-page: #edf7f0;
-}
-
-/* ============================================================
-   PINK
-   ============================================================ */
-
-html[data-theme="pink"] {
-  --background: #fff1f6;
-  --foreground: #54263b;
-
-  --card: #fffafc;
-  --card-foreground: #54263b;
-
-  --popover: #fffafc;
-  --popover-foreground: #54263b;
-
-  --primary: #ef79a8;
-  --primary-foreground: #ffffff;
-
-  --secondary: #f8dce8;
-  --secondary-foreground: #713b55;
-
-  --muted: #f8dce8;
-  --muted-foreground: #806875;
-
-  --accent: #f3a6c3;
-  --accent-foreground: #54263b;
-
-  --border: #efd0dd;
-  --input: #efd0dd;
-
+  --border: #e2d8bf;
+  --input: #d8ceb3;
   --ring: #ef79a8;
 
   --chart-1: #ef79a8;
-  --chart-2: #f3a6c3;
-  --chart-3: #b94d7c;
+  --chart-2: #38bdf8;
+  --chart-3: #10285c;
   --chart-4: #e8b86a;
   --chart-5: #8dbb91;
 
-  --sidebar: #f8dce8;
-  --sidebar-foreground: #54263b;
-
+  --sidebar: #f5eedf;
+  --sidebar-foreground: #10285c;
   --sidebar-primary: #ef79a8;
   --sidebar-primary-foreground: #ffffff;
-
-  --sidebar-accent: #f3c0d5;
-  --sidebar-accent-foreground: #54263b;
-
-  --sidebar-border: #efd0dd;
+  --sidebar-accent: #ebd8e2;
+  --sidebar-accent-foreground: #10285c;
+  --sidebar-border: #e2d8bf;
   --sidebar-ring: #ef79a8;
 
-  --nutri-navy: #54263b;
-  --nutri-cyan: #ef9fc0;
+  --nutri-navy: #10285c;
+  --nutri-cyan: #38bdf8;
   --nutri-pink: #ef79a8;
-  --nutri-cream: #fff7fa;
-  --nutri-surface: #f8dce8;
-  --nutri-page: #fff1f6;
+  --nutri-cream: #f3ece0;
+  --nutri-surface: #fdf8ec;
+  --nutri-page: #d8e8ea;
 }
 
-/* ============================================================
-   GREEN
-   ============================================================ */
-
-html[data-theme="green"] {
-  --background: #edf7f0;
-  --foreground: #173b28;
-
-  --card: #ffffff;
-  --card-foreground: #173b28;
-
-  --popover: #ffffff;
-  --popover-foreground: #173b28;
-
-  --primary: #4caf70;
-  --primary-foreground: #ffffff;
-
-  --secondary: #e4f1e8;
-  --secondary-foreground: #245c3a;
-
-  --muted: #e4f1e8;
-  --muted-foreground: #66786d;
-
-  --accent: #9bd5ad;
-  --accent-foreground: #173b28;
-
-  --border: #cfe3d5;
-  --input: #cfe3d5;
-
-  --ring: #4caf70;
-
-  --chart-1: #4caf70;
-  --chart-2: #78c997;
-  --chart-3: #2f7d4a;
-  --chart-4: #e8b86a;
-  --chart-5: #8dbb91;
-
-  --sidebar: #e4f1e8;
-  --sidebar-foreground: #173b28;
-
-  --sidebar-primary: #4caf70;
-  --sidebar-primary-foreground: #ffffff;
-
-  --sidebar-accent: #c9e7d1;
-  --sidebar-accent-foreground: #173b28;
-
-  --sidebar-border: #cfe3d5;
-  --sidebar-ring: #4caf70;
-
-  --nutri-navy: #173b28;
-  --nutri-cyan: #78c997;
-  --nutri-pink: #ef79a8;
-  --nutri-cream: #f5faf6;
-  --nutri-surface: #e4f1e8;
-  --nutri-page: #edf7f0;
-}
-
-/* ============================================================
-   BLUE
-   ============================================================ */
+/* =========================================================
+   3. BLUE — Azul Océano Puro
+   ========================================================= */
 
 html[data-theme="blue"] {
-  --background: #eef4ff;
-  --foreground: #1f3157;
+  color-scheme: light;
+
+  --background: #f0f6fe;
+  --foreground: #0c2340;
 
   --card: #ffffff;
-  --card-foreground: #1f3157;
+  --card-foreground: #0c2340;
 
   --popover: #ffffff;
-  --popover-foreground: #1f3157;
+  --popover-foreground: #0c2340;
 
-  --primary: #4f7cff;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
 
-  --secondary: #e1e9ff;
-  --secondary-foreground: #304c91;
+  --secondary: #e0edff;
+  --secondary-foreground: #1d4ed8;
 
-  --muted: #e1e9ff;
-  --muted-foreground: #68738d;
+  --muted: #eaf1fb;
+  --muted-foreground: #5a738e;
 
-  --accent: #9db5ff;
-  --accent-foreground: #1f3157;
+  --accent: #38bdf8;
+  --accent-foreground: #0369a1;
 
-  --border: #d0dcf7;
-  --input: #d0dcf7;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
 
-  --ring: #4f7cff;
+  --border: #d0e1f9;
+  --input: #c2daf8;
+  --ring: #2563eb;
 
-  --chart-1: #4f7cff;
-  --chart-2: #7c9cff;
-  --chart-3: #3158c7;
-  --chart-4: #e8b86a;
-  --chart-5: #8dbb91;
+  --chart-1: #2563eb;
+  --chart-2: #38bdf8;
+  --chart-3: #f97316;
+  --chart-4: #a855f7;
+  --chart-5: #ec4899;
 
-  --sidebar: #e1e9ff;
-  --sidebar-foreground: #1f3157;
-
-  --sidebar-primary: #4f7cff;
+  --sidebar: #e8f1fd;
+  --sidebar-foreground: #0c2340;
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dbeafe;
+  --sidebar-accent-foreground: #1e40af;
+  --sidebar-border: #cbdff7;
+  --sidebar-ring: #2563eb;
 
-  --sidebar-accent: #c8d5ff;
-  --sidebar-accent-foreground: #1f3157;
-
-  --sidebar-border: #d0dcf7;
-  --sidebar-ring: #4f7cff;
-
-  --nutri-navy: #1f3157;
-  --nutri-cyan: #7ba5ff;
-  --nutri-pink: #ef79a8;
-  --nutri-cream: #f6f8ff;
-  --nutri-surface: #e1e9ff;
-  --nutri-page: #eef4ff;
+  --nutri-navy: #0c2340;
+  --nutri-cyan: #38bdf8;
+  --nutri-pink: #f472b6;
+  --nutri-cream: #e0edff;
+  --nutri-surface: #ffffff;
+  --nutri-page: #f0f6fe;
 }
 
-/* ============================================================
-   PURPLE
-   ============================================================ */
+/* =========================================================
+   4. PURPLE — Morado / Violeta Real (Sin Verde)
+   ========================================================= */
 
 html[data-theme="purple"] {
-  --background: #f5f0ff;
-  --foreground: #382653;
+  color-scheme: light;
+
+  --background: #f7f3fb;
+  --foreground: #2a1542;
 
   --card: #ffffff;
-  --card-foreground: #382653;
+  --card-foreground: #2a1542;
 
   --popover: #ffffff;
-  --popover-foreground: #382653;
+  --popover-foreground: #2a1542;
 
   --primary: #8b5cf6;
   --primary-foreground: #ffffff;
 
-  --secondary: #ebe2ff;
-  --secondary-foreground: #5b3b9c;
+  --secondary: #f0e6ff;
+  --secondary-foreground: #5b21b6;
 
-  --muted: #ebe2ff;
-  --muted-foreground: #756b86;
+  --muted: #f3ebfc;
+  --muted-foreground: #7c6899;
 
-  --accent: #b59af9;
-  --accent-foreground: #382653;
+  --accent: #c084fc;
+  --accent-foreground: #3b0764;
 
-  --border: #ddd1f4;
-  --input: #ddd1f4;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
 
+  --border: #e6d5fa;
+  --input: #dabdf8;
   --ring: #8b5cf6;
 
   --chart-1: #8b5cf6;
-  --chart-2: #aa88f7;
-  --chart-3: #6740bd;
-  --chart-4: #e8b86a;
-  --chart-5: #8dbb91;
+  --chart-2: #c084fc;
+  --chart-3: #f472b6;
+  --chart-4: #38bdf8;
+  --chart-5: #fb7185;
 
-  --sidebar: #ebe2ff;
-  --sidebar-foreground: #382653;
-
+  --sidebar: #f2e7fc;
+  --sidebar-foreground: #2a1542;
   --sidebar-primary: #8b5cf6;
   --sidebar-primary-foreground: #ffffff;
-
-  --sidebar-accent: #d8c9fa;
-  --sidebar-accent-foreground: #382653;
-
-  --sidebar-border: #ddd1f4;
+  --sidebar-accent: #e9d5ff;
+  --sidebar-accent-foreground: #5b21b6;
+  --sidebar-border: #e2cbfa;
   --sidebar-ring: #8b5cf6;
 
-  --nutri-navy: #382653;
-  --nutri-cyan: #a98cf4;
-  --nutri-pink: #ef79a8;
-  --nutri-cream: #faf8ff;
-  --nutri-surface: #ebe2ff;
-  --nutri-page: #f5f0ff;
+  --nutri-navy: #2a1542;
+  --nutri-cyan: #c084fc;
+  --nutri-pink: #f472b6;
+  --nutri-cream: #f0e6ff;
+  --nutri-surface: #ffffff;
+  --nutri-page: #f7f3fb;
 }
 
-/* ============================================================
-   ORANGE
-   ============================================================ */
+/* =========================================================
+   5. ORANGE — Naranja Cítrico (Sin Verde)
+   ========================================================= */
 
 html[data-theme="orange"] {
-  --background: #fff6e8;
-  --foreground: #55351c;
+  color-scheme: light;
 
-  --card: #fffdf9;
-  --card-foreground: #55351c;
+  --background: #fef8f0;
+  --foreground: #3b1e04;
 
-  --popover: #fffdf9;
-  --popover-foreground: #55351c;
+  --card: #ffffff;
+  --card-foreground: #3b1e04;
 
-  --primary: #f59e0b;
+  --popover: #ffffff;
+  --popover-foreground: #3b1e04;
+
+  --primary: #f97316;
   --primary-foreground: #ffffff;
 
-  --secondary: #f9e7c7;
-  --secondary-foreground: #80551e;
+  --secondary: #ffedd5;
+  --secondary-foreground: #9a3412;
 
-  --muted: #f9e7c7;
-  --muted-foreground: #817362;
+  --muted: #fef0dd;
+  --muted-foreground: #947151;
 
-  --accent: #f7c66b;
-  --accent-foreground: #55351c;
+  --accent: #fbbf24;
+  --accent-foreground: #451a03;
 
-  --border: #ecd9b8;
-  --input: #ecd9b8;
-
-  --ring: #f59e0b;
-
-  --chart-1: #f59e0b;
-  --chart-2: #f7bd4d;
-  --chart-3: #c77900;
-  --chart-4: #ef79a8;
-  --chart-5: #8dbb91;
-
-  --sidebar: #f9e7c7;
-  --sidebar-foreground: #55351c;
-
-  --sidebar-primary: #f59e0b;
-  --sidebar-primary-foreground: #ffffff;
-
-  --sidebar-accent: #f5d7a3;
-  --sidebar-accent-foreground: #55351c;
-
-  --sidebar-border: #ecd9b8;
-  --sidebar-ring: #f59e0b;
-
-  --nutri-navy: #55351c;
-  --nutri-cyan: #f5bf62;
-  --nutri-pink: #ef79a8;
-  --nutri-cream: #fffaf0;
-  --nutri-surface: #f9e7c7;
-  --nutri-page: #fff6e8;
-}
-
-/* ============================================================
-   DARK MODE
-   ============================================================ */
-
-.dark {
-  --background: #101b16;
-  --foreground: #edf7f0;
-
-  --card: #17271e;
-  --card-foreground: #edf7f0;
-
-  --popover: #17271e;
-  --popover-foreground: #edf7f0;
-
-  --secondary: #20372a;
-  --secondary-foreground: #edf7f0;
-
-  --muted: #20372a;
-  --muted-foreground: #a8b8ae;
-
-  --accent: #315d43;
-  --accent-foreground: #edf7f0;
-
-  --destructive: #e06460;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
 
-  --border: #304a3a;
-  --input: #304a3a;
+  --border: #fed7aa;
+  --input: #fbcfe8;
+  --ring: #f97316;
 
-  --sidebar: #132119;
-  --sidebar-foreground: #edf7f0;
+  --chart-1: #f97316;
+  --chart-2: #fbbf24;
+  --chart-3: #fb7185;
+  --chart-4: #8b5cf6;
+  --chart-5: #38bdf8;
 
-  --sidebar-accent: #284735;
-  --sidebar-accent-foreground: #edf7f0;
+  --sidebar: #fdecd7;
+  --sidebar-foreground: #3b1e04;
+  --sidebar-primary: #f97316;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fed7aa;
+  --sidebar-accent-foreground: #9a3412;
+  --sidebar-border: #fcc282;
+  --sidebar-ring: #f97316;
 
-  --sidebar-border: #304a3a;
-
-  --nutri-cream: #edf7f0;
+  --nutri-navy: #3b1e04;
+  --nutri-cyan: #fbbf24;
+  --nutri-pink: #fb7185;
+  --nutri-cream: #ffedd5;
+  --nutri-surface: #ffffff;
+  --nutri-page: #fef8f0;
 }
 
-/* ============================================================
-   DARK + COLOR VARIANTS
-   ============================================================ */
+/* =========================================================
+   6. MODO OSCURO — GREEN
+   ========================================================= */
 
-.dark[data-theme="pink"] {
-  --background: #24151d;
-  --foreground: #fff1f6;
+html.dark,
+html.dark[data-theme="green"] {
+  color-scheme: dark;
 
-  --card: #321d28;
-  --card-foreground: #fff1f6;
+  --background: #08140e;
+  --foreground: #e1f5ec;
 
-  --popover: #321d28;
-  --popover-foreground: #fff1f6;
+  --card: #11221b;
+  --card-foreground: #e1f5ec;
+
+  --popover: #11221b;
+  --popover-foreground: #e1f5ec;
+
+  --primary: #10b981;
+  --primary-foreground: #022013;
+
+  --secondary: #18362a;
+  --secondary-foreground: #e1f5ec;
+
+  --muted: #142d23;
+  --muted-foreground: #83b8a1;
+
+  --accent: #34d399;
+  --accent-foreground: #022013;
+
+  --destructive: #f87171;
+  --destructive-foreground: #ffffff;
+
+  --border: #224536;
+  --input: #224536;
+  --ring: #10b981;
+
+  --chart-1: #34d399;
+  --chart-2: #6ee7b7;
+  --chart-3: #fbbf24;
+  --chart-4: #38bdf8;
+  --chart-5: #f472b6;
+
+  --sidebar: #0a1912;
+  --sidebar-foreground: #e1f5ec;
+  --sidebar-primary: #10b981;
+  --sidebar-primary-foreground: #022013;
+  --sidebar-accent: #18362a;
+  --sidebar-accent-foreground: #e1f5ec;
+  --sidebar-border: #224536;
+  --sidebar-ring: #10b981;
+
+  --nutri-navy: #e1f5ec;
+  --nutri-cyan: #34d399;
+  --nutri-pink: #f472b6;
+  --nutri-cream: #18362a;
+  --nutri-surface: #11221b;
+  --nutri-page: #08140e;
+}
+
+/* =========================================================
+   7. MODO OSCURO — PINK
+   ========================================================= */
+
+html.dark[data-theme="pink"] {
+  color-scheme: dark;
+
+  --background: #0b1329;
+  --foreground: #fdf6e4;
+
+  --card: #14203e;
+  --card-foreground: #fdf6e4;
+
+  --popover: #14203e;
+  --popover-foreground: #fdf6e4;
 
   --primary: #ef79a8;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #10285c;
 
-  --secondary: #492838;
-  --secondary-foreground: #fff1f6;
+  --secondary: #1f2e54;
+  --secondary-foreground: #fdf6e4;
 
-  --muted: #492838;
-  --muted-foreground: #cbb1bd;
+  --muted: #1a2747;
+  --muted-foreground: #a4b3cf;
 
-  --accent: #7d3d5c;
-  --accent-foreground: #fff1f6;
+  --accent: #25385b;
+  --accent-foreground: #fdf6e4;
 
-  --border: #5b3345;
-  --input: #5b3345;
-
-  --ring: #ef79a8;
-
-  --sidebar: #2b1922;
-  --sidebar-foreground: #fff1f6;
-  --sidebar-primary: #ef79a8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #522c3d;
-  --sidebar-accent-foreground: #fff1f6;
-  --sidebar-border: #5b3345;
-  --sidebar-ring: #ef79a8;
-
-  --nutri-navy: #fff1f6;
-  --nutri-cyan: #f3a6c3;
-  --nutri-pink: #ef79a8;
-  --nutri-cream: #fff1f6;
-  --nutri-surface: #492838;
-  --nutri-page: #24151d;
-}
-
-.dark[data-theme="green"] {
-  /*
-   * Green / Dark
-   *
-   * Verde oscuro elegante, manteniendo suficiente contraste
-   * para que siga sintiéndose como el tema verde.
-   */
-
-  --background: #0d1b13;
-  --foreground: #e8f5ec;
-
-  --card: #14271c;
-  --card-foreground: #e8f5ec;
-
-  --popover: #14271c;
-  --popover-foreground: #e8f5ec;
-
-  --primary: #55c77d;
-  --primary-foreground: #0b1a10;
-
-  --secondary: #1d3827;
-  --secondary-foreground: #e8f5ec;
-
-  --muted: #1d3827;
-  --muted-foreground: #a8bcae;
-
-  --accent: #2d6040;
-  --accent-foreground: #e8f5ec;
-
-  --destructive: #e06460;
+  --destructive: #f87171;
   --destructive-foreground: #ffffff;
 
-  --border: #2d4936;
-  --input: #2d4936;
+  --border: #293a63;
+  --input: #293a63;
+  --ring: #78d1da;
 
-  --ring: #55c77d;
-
-  --chart-1: #55c77d;
-  --chart-2: #78d49a;
-  --chart-3: #2f8a50;
+  --chart-1: #ef79a8;
+  --chart-2: #78d1da;
+  --chart-3: #9daee0;
   --chart-4: #e8b86a;
-  --chart-5: #9bc7a4;
+  --chart-5: #8dbb91;
 
-  --sidebar: #102218;
-  --sidebar-foreground: #e8f5ec;
+  --sidebar: #0d1733;
+  --sidebar-foreground: #fdf6e4;
+  --sidebar-primary: #ef79a8;
+  --sidebar-primary-foreground: #10285c;
+  --sidebar-accent: #1f2e54;
+  --sidebar-accent-foreground: #fdf6e4;
+  --sidebar-border: #293a63;
+  --sidebar-ring: #78d1da;
 
-  --sidebar-primary: #55c77d;
-  --sidebar-primary-foreground: #0b1a10;
-
-  --sidebar-accent: #234731;
-  --sidebar-accent-foreground: #e8f5ec;
-
-  --sidebar-border: #2d4936;
-  --sidebar-ring: #55c77d;
-
-  --nutri-navy: #e8f5ec;
-  --nutri-cyan: #78d49a;
+  --nutri-navy: #fdf6e4;
+  --nutri-cyan: #78d1da;
   --nutri-pink: #ef79a8;
-  --nutri-cream: #e8f5ec;
-  --nutri-surface: #1d3827;
-  --nutri-page: #0d1b13;
+  --nutri-cream: #1f2e54;
+  --nutri-surface: #14203e;
+  --nutri-page: #0b1329;
 }
 
-.dark[data-theme="blue"] {
-  --background: #111a2c;
-  --foreground: #eef4ff;
+/* =========================================================
+   8. MODO OSCURO — BLUE
+   ========================================================= */
 
-  --card: #192640;
-  --card-foreground: #eef4ff;
+html.dark[data-theme="blue"] {
+  color-scheme: dark;
 
-  --popover: #192640;
-  --popover-foreground: #eef4ff;
+  --background: #091322;
+  --foreground: #f0f6ff;
 
-  --primary: #6d94ff;
+  --card: #112138;
+  --card-foreground: #f0f6ff;
+
+  --popover: #112138;
+  --popover-foreground: #f0f6ff;
+
+  --primary: #3b82f6;
   --primary-foreground: #ffffff;
 
-  --secondary: #243554;
-  --secondary-foreground: #eef4ff;
+  --secondary: #1d3354;
+  --secondary-foreground: #f0f6ff;
 
-  --muted: #243554;
-  --muted-foreground: #aeb9ce;
+  --muted: #172b47;
+  --muted-foreground: #8faed3;
 
-  --accent: #304d85;
-  --accent-foreground: #eef4ff;
+  --accent: #38bdf8;
+  --accent-foreground: #082f49;
 
-  --border: #344b70;
-  --input: #344b70;
+  --destructive: #f87171;
+  --destructive-foreground: #ffffff;
 
-  --ring: #6d94ff;
+  --border: #24426b;
+  --input: #24426b;
+  --ring: #3b82f6;
 
-  --sidebar: #141f35;
-  --sidebar-foreground: #eef4ff;
-  --sidebar-primary: #6d94ff;
+  --chart-1: #3b82f6;
+  --chart-2: #38bdf8;
+  --chart-3: #f97316;
+  --chart-4: #a855f7;
+  --chart-5: #ec4899;
+
+  --sidebar: #0c1a2e;
+  --sidebar-foreground: #f0f6ff;
+  --sidebar-primary: #3b82f6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #2a4168;
-  --sidebar-accent-foreground: #eef4ff;
-  --sidebar-border: #344b70;
-  --sidebar-ring: #6d94ff;
+  --sidebar-accent: #1d3354;
+  --sidebar-accent-foreground: #f0f6ff;
+  --sidebar-border: #24426b;
+  --sidebar-ring: #3b82f6;
 
-  --nutri-navy: #eef4ff;
-  --nutri-cyan: #7ba5ff;
-  --nutri-surface: #243554;
-  --nutri-page: #111a2c;
+  --nutri-navy: #f0f6ff;
+  --nutri-cyan: #38bdf8;
+  --nutri-pink: #f472b6;
+  --nutri-cream: #1d3354;
+  --nutri-surface: #112138;
+  --nutri-page: #091322;
 }
 
-.dark[data-theme="purple"] {
-  --background: #1b1427;
-  --foreground: #f5f0ff;
+/* =========================================================
+   9. MODO OSCURO — PURPLE (Púrpura Puro)
+   ========================================================= */
 
-  --card: #291d3b;
-  --card-foreground: #f5f0ff;
+html.dark[data-theme="purple"] {
+  color-scheme: dark;
 
-  --popover: #291d3b;
-  --popover-foreground: #f5f0ff;
+  --background: #11091c;
+  --foreground: #f7f0ff;
 
-  --primary: #a47aff;
-  --primary-foreground: #ffffff;
+  --card: #1d122e;
+  --card-foreground: #f7f0ff;
 
-  --secondary: #38294f;
-  --secondary-foreground: #f5f0ff;
+  --popover: #1d122e;
+  --popover-foreground: #f7f0ff;
 
-  --muted: #38294f;
-  --muted-foreground: #bbb0ca;
+  --primary: #a78bfa;
+  --primary-foreground: #1a052e;
 
-  --accent: #573c7e;
-  --accent-foreground: #f5f0ff;
+  --secondary: #2c1a45;
+  --secondary-foreground: #f7f0ff;
 
-  --border: #4b3963;
-  --input: #4b3963;
+  --muted: #24143a;
+  --muted-foreground: #a892c7;
 
-  --ring: #a47aff;
+  --accent: #c084fc;
+  --accent-foreground: #1a052e;
 
-  --sidebar: #21172f;
-  --sidebar-foreground: #f5f0ff;
-  --sidebar-primary: #a47aff;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #493464;
-  --sidebar-accent-foreground: #f5f0ff;
-  --sidebar-border: #4b3963;
-  --sidebar-ring: #a47aff;
+  --destructive: #f87171;
+  --destructive-foreground: #ffffff;
 
-  --nutri-navy: #f5f0ff;
-  --nutri-cyan: #b59af9;
-  --nutri-surface: #38294f;
-  --nutri-page: #1b1427;
+  --border: #3b235e;
+  --input: #3b235e;
+  --ring: #a78bfa;
+
+  --chart-1: #a78bfa;
+  --chart-2: #c084fc;
+  --chart-3: #f472b6;
+  --chart-4: #fb7185;
+  --chart-5: #38bdf8;
+
+  --sidebar: #150b24;
+  --sidebar-foreground: #f7f0ff;
+  --sidebar-primary: #a78bfa;
+  --sidebar-primary-foreground: #1a052e;
+  --sidebar-accent: #2c1a45;
+  --sidebar-accent-foreground: #f7f0ff;
+  --sidebar-border: #3b235e;
+  --sidebar-ring: #a78bfa;
+
+  --nutri-navy: #f7f0ff;
+  --nutri-cyan: #c084fc;
+  --nutri-pink: #f472b6;
+  --nutri-cream: #2c1a45;
+  --nutri-surface: #1d122e;
+  --nutri-page: #11091c;
 }
 
-.dark[data-theme="orange"] {
-  --background: #241a0f;
-  --foreground: #fff6e8;
+/* =========================================================
+   10. MODO OSCURO — ORANGE (Naranja Noche)
+   ========================================================= */
 
-  --card: #332516;
-  --card-foreground: #fff6e8;
+html.dark[data-theme="orange"] {
+  color-scheme: dark;
 
-  --popover: #332516;
-  --popover-foreground: #fff6e8;
+  --background: #190e04;
+  --foreground: #ffedd5;
 
-  --primary: #f7ad28;
-  --primary-foreground: #241a0f;
+  --card: #281708;
+  --card-foreground: #ffedd5;
 
-  --secondary: #49351e;
-  --secondary-foreground: #fff6e8;
+  --popover: #281708;
+  --popover-foreground: #ffedd5;
 
-  --muted: #49351e;
-  --muted-foreground: #c7b9a4;
+  --primary: #fb923c;
+  --primary-foreground: #200a00;
 
-  --accent: #76551f;
-  --accent-foreground: #fff6e8;
+  --secondary: #3d220b;
+  --secondary-foreground: #ffedd5;
 
-  --border: #5d4728;
-  --input: #5d4728;
+  --muted: #331c08;
+  --muted-foreground: #c29d78;
 
-  --ring: #f7ad28;
+  --accent: #fbbf24;
+  --accent-foreground: #200a00;
 
-  --sidebar: #2b1f11;
-  --sidebar-foreground: #fff6e8;
-  --sidebar-primary: #f7ad28;
-  --sidebar-primary-foreground: #241a0f;
-  --sidebar-accent: #55401f;
-  --sidebar-accent-foreground: #fff6e8;
-  --sidebar-border: #5d4728;
-  --sidebar-ring: #f7ad28;
+  --destructive: #f87171;
+  --destructive-foreground: #ffffff;
 
-  --nutri-navy: #fff6e8;
-  --nutri-cyan: #f5bf62;
-  --nutri-surface: #49351e;
-  --nutri-page: #241a0f;
+  --border: #543010;
+  --input: #543010;
+  --ring: #fb923c;
+
+  --chart-1: #fb923c;
+  --chart-2: #fbbf24;
+  --chart-3: #fb7185;
+  --chart-4: #c084fc;
+  --chart-5: #38bdf8;
+
+  --sidebar: #1f1105;
+  --sidebar-foreground: #ffedd5;
+  --sidebar-primary: #fb923c;
+  --sidebar-primary-foreground: #200a00;
+  --sidebar-accent: #3d220b;
+  --sidebar-accent-foreground: #ffedd5;
+  --sidebar-border: #543010;
+  --sidebar-ring: #fb923c;
+
+  --nutri-navy: #ffedd5;
+  --nutri-cyan: #fbbf24;
+  --nutri-pink: #fb7185;
+  --nutri-cream: #3d220b;
+  --nutri-surface: #281708;
+  --nutri-page: #190e04;
 }
 
-/* ============================================================
-   TAILWIND / SHADCN TOKENS
-   ============================================================ */
+/* =========================================================
+   11. TAILWIND V4 — MAPEO DE VARIABLES
+   ========================================================= */
 
 @theme inline {
   --font-sans: var(--font-inter), sans-serif;
@@ -687,9 +647,9 @@ html[data-theme="orange"] {
   --color-nutri-page: var(--nutri-page);
 }
 
-/* ============================================================
-   BASE
-   ============================================================ */
+/* =========================================================
+   12. BASE
+   ========================================================= */
 
 @layer base {
   * {
@@ -698,12 +658,12 @@ html[data-theme="orange"] {
 
   html {
     font-family: var(--font-inter), sans-serif;
-    background: var(--background);
   }
 
   body {
     @apply bg-background text-foreground;
 
+    min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -715,17 +675,13 @@ html[data-theme="orange"] {
   h4,
   h5,
   h6 {
-    color: var(--nutri-navy);
+    color: var(--foreground);
     letter-spacing: -0.03em;
     font-weight: 700;
   }
 
-  .dark h1,
-  .dark h2,
-  .dark h3,
-  .dark h4,
-  .dark h5,
-  .dark h6 {
-    color: var(--foreground);
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
   }
 }
