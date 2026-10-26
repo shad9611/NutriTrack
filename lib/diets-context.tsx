@@ -29,13 +29,45 @@ export interface Diet {
   calories: string;
   objective: string;
   notes: string;
-  status: "active" | "completed";
+  status: "draft" | "active" | "completed";
   meals: DietMeal[];
   createdAt: string;
   templateId?: string;
 }
 
 export type DietInput = Omit<Diet, "id" | "createdAt">;
+
+export interface DietPlanItemInput {
+  foodVariantId: number;
+  quantity: number;
+  unit: "g" | "portion" | "exchange";
+  foodPortionId?: number;
+  exchangeItemId?: number;
+  nutritionSourceId?: number;
+  notes?: string;
+  sortOrder: number;
+}
+
+export interface DietPlanMealInput {
+  id?: number;
+  name: string;
+  mealTime: string;
+  displayOrder: number;
+  notes: string | null;
+  legacyFoods?: string;
+  items: DietPlanItemInput[];
+}
+
+export type DietPlanInput = Pick<
+  Diet,
+  | "name"
+  | "patientId"
+  | "startDate"
+  | "endDate"
+  | "calories"
+  | "objective"
+  | "notes"
+>;
 
 interface DietMealResponse {
   id: number;
@@ -58,9 +90,30 @@ interface DietResponse {
   calories: number;
   objective: string | null;
   notes: string | null;
-  status: "active" | "completed";
+  status: "draft" | "active" | "completed";
   createdAt: string;
   dietMeals: DietMealResponse[];
+}
+
+interface DietPlanItemResponse {
+  id: number;
+  foodVariantId: number;
+  foodName: string;
+  foodVariantName: string;
+  quantity: string;
+  unit: string;
+  quantityGrams: string;
+  notes: string | null;
+  sortOrder: number;
+  foodGroups: { id: number; name: string }[];
+}
+
+interface DietPlanMealResponse extends DietMealResponse {
+  items: DietPlanItemResponse[];
+}
+
+interface DietEditorResponse extends Omit<DietResponse, "dietMeals"> {
+  meals: DietPlanMealResponse[];
 }
 
 interface DietsContextType {
@@ -68,6 +121,11 @@ interface DietsContextType {
   loading: boolean;
   error: string | null;
   addDiet: (data: DietInput) => Promise<Diet>;
+  saveDietPlan: (
+    id: string | undefined,
+    data: DietPlanInput,
+    meals: DietPlanMealInput[],
+  ) => Promise<Diet>;
   updateDiet: (id: string, data: Partial<Diet>) => Promise<void>;
   deleteDiet: (id: string) => Promise<void>;
   getCatalogDiets: () => Diet[];
@@ -81,11 +139,57 @@ interface DietsContextType {
 const DietsContext = createContext<DietsContextType | undefined>(undefined);
 
 function toMeal(meal: DietMealResponse): DietMeal {
+  let foods = meal.foods;
+  try {
+    const storedItems: unknown = JSON.parse(meal.foods);
+    if (Array.isArray(storedItems)) {
+      foods = storedItems
+        .map(
+          (item: {
+            foodName?: string;
+            foodVariantId?: number;
+            quantity?: number;
+            unit?: string;
+          }) => {
+            const foodName =
+              item.foodName ??
+              (item.foodVariantId ? `Variante ${item.foodVariantId}` : "");
+            return foodName
+              ? `${foodName} · ${item.quantity ?? ""} ${item.unit ?? ""}`.trim()
+              : "";
+          },
+        )
+        .filter(Boolean)
+        .join("\n");
+    }
+  } catch {
+    // Legacy meal descriptions are plain text rather than serialized catalog items.
+  }
   return {
     id: String(meal.id),
     time: meal.mealTime,
     name: meal.name,
-    foods: meal.foods,
+    foods,
+    calories: String(meal.calories),
+    notes: meal.notes ?? "",
+  };
+}
+
+function toPlanMeal(meal: DietPlanMealResponse): DietMeal {
+  return {
+    id: String(meal.id),
+    time: meal.mealTime,
+    name: meal.name,
+    foods: meal.items
+      .map(
+        (item) =>
+          `${item.foodName} · ${item.quantity} ${item.unit}${
+            item.foodGroups.length
+              ? ` (${item.foodGroups.map((group) => group.name).join(", ")})`
+              : ""
+          }`,
+      )
+      .join("\n"),
     calories: String(meal.calories),
     notes: meal.notes ?? "",
   };
@@ -228,6 +332,57 @@ export function DietsProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const saveDietPlan = async (
+    id: string | undefined,
+    data: DietPlanInput,
+    meals: DietPlanMealInput[],
+  ): Promise<Diet> => {
+    setError(null);
+    try {
+      const saved = id
+        ? await api.patch<DietResponse>(
+            `/diets/${id}`,
+            toDietPayload(data),
+          )
+        : await api.post<DietResponse>("/diets", toDietPayload(data));
+      let editor: DietEditorResponse;
+      try {
+        editor = await api.put<DietEditorResponse>(
+          `/diets/${saved.id}/meals`,
+          { meals },
+        );
+      } catch (planError) {
+        if (!id) {
+          try {
+            await api.delete<void>(`/diets/${saved.id}`);
+          } catch (cleanupError) {
+            console.error(
+              `No fue posible eliminar el borrador ${saved.id} después de fallar el guardado de comidas:`,
+              cleanupError,
+            );
+          }
+        }
+        throw planError;
+      }
+      const plan: Diet = {
+        ...toDiet({ ...editor, dietMeals: [] }),
+        meals: editor.meals.map(toPlanMeal),
+      };
+      setDiets((current) =>
+        id
+          ? current.map((diet) => (diet.id === String(saved.id) ? plan : diet))
+          : [plan, ...current],
+      );
+      return plan;
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+      await loadDiets().catch((refreshError: unknown) => {
+        console.error("Error al sincronizar las dietas:", refreshError);
+      });
+      throw requestError;
+    }
+  };
+
   const updateDiet = async (
     id: string,
     data: Partial<Diet>,
@@ -314,6 +469,7 @@ export function DietsProvider({ children }: { children: ReactNode }) {
         loading,
         error,
         addDiet,
+        saveDietPlan,
         updateDiet,
         deleteDiet,
         getCatalogDiets,

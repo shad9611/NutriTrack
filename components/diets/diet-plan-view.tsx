@@ -83,7 +83,11 @@ export function DietPlanView({ diet }: DietPlanViewProps) {
               <div className="flex items-center gap-3 mb-2">
                 <h1 className="text-3xl font-bold">{diet.name}</h1>
                 <Badge variant={diet.status === "active" ? "default" : "secondary"}>
-                  {diet.status === "active" ? "Activo" : "Completado"}
+                  {diet.status === "active"
+                    ? "Activo"
+                    : diet.status === "draft"
+                      ? "Borrador"
+                      : "Completado"}
                 </Badge>
               </div>
               <p className="text-muted-foreground">Plan nutricional personalizado</p>

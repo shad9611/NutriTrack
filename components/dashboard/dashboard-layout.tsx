@@ -19,7 +19,8 @@ import {
   UtensilsCrossed,
   Users,
   X,
-  LayoutDashboard
+  LayoutDashboard,
+  Tags
 } from "lucide-react";
 
 import { useAuth } from "@/lib/auth-context";
@@ -46,6 +47,11 @@ const navigation = [
     name: "Planes Alimenticios",
     href: "/dashboard/diets",
     icon: UtensilsCrossed,
+  },
+  {
+    name: "Catálogo nutricional",
+    href: "/dashboard/catalog",
+    icon: Tags,
   },
   {
     name: "Historial de Comidas",

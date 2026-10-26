@@ -84,7 +84,11 @@ export function DietList() {
                         <CardTitle className="text-lg">{diet.name}</CardTitle>
                         <div className="flex gap-2 items-center">
                           <Badge variant={diet.status === "active" ? "default" : "secondary"}>
-                            {diet.status === "active" ? "Activo" : "Completado"}
+                            {diet.status === "active"
+                              ? "Activo"
+                              : diet.status === "draft"
+                                ? "Borrador"
+                                : "Completado"}
                           </Badge>
                           <Button
                             variant="ghost"

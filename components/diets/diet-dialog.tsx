@@ -29,7 +29,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
-import type { Diet, DietMeal } from "@/lib/diets-context"
+import { api } from "@/lib/api"
+import type {
+  Diet,
+  DietMeal,
+  DietPlanInput,
+  DietPlanItemInput,
+  DietPlanMealInput,
+} from "@/lib/diets-context"
+import { useDiets } from "@/lib/diets-context"
 import { usePatients } from "@/lib/patients-context"
 import type { PatientNutritionConfig } from "@/lib/patients-context"
 
@@ -41,30 +49,96 @@ interface DietDialogProps {
 
 interface MealDraft extends DietMeal {
   expanded: boolean
+  items: FoodItemDraft[]
+  legacyFoods?: string
+}
+
+interface FoodItemDraft {
+  foodVariantId: number
+  foodName: string
+  variantName: string
+  groupName: string
+  quantity: string
+  unit: "g" | "portion" | "exchange"
+  foodPortionId?: number
+  exchangeItemId?: number
+  nutritionSourceId?: number
+}
+
+interface FoodGroupCatalogItem {
+  id: number
+  code: string
+  name: string
+}
+
+interface FoodCatalogItem {
+  id: number
+  code: string
+  name: string
+  description: string | null
+  defaultUnit: string
+}
+
+interface FoodVariantCatalogItem {
+  id: number
+  name: string
+  preparation: string | null
+  nutrients?: {
+    sourceId: number
+    sourceCode?: string
+    sourceName?: string
+  }[]
+}
+
+interface FoodDetails extends FoodCatalogItem {
+  groups: { id: number; name: string }[]
+  variants: FoodVariantCatalogItem[]
+}
+
+interface DietEditorResponse {
+  meals: {
+    id: number
+    name: string
+    mealTime: string
+    foods: string
+    calories: number
+    notes: string | null
+    items: {
+      foodVariantId: number
+      foodName: string
+      foodVariantName: string
+      quantity: string
+      unit: string
+      foodPortionId: number | null
+      exchangeItemId: number | null
+      foodGroups: { id: number; name: string }[]
+      nutrients: { sourceId: number }[]
+    }[]
+  }[]
 }
 
 const MEAL_LIMIT = 6
-const FOOD_GROUPS = ["Todos", "Frutas", "Cereales", "Proteínas", "Lípidos"]
 
 const INITIAL_MEALS: MealDraft[] = [
-  { time: "08:00", name: "Desayuno", foods: "", calories: "", notes: "", expanded: true },
-  { time: "11:00", name: "Colación matutina", foods: "", calories: "", notes: "", expanded: true },
-  { time: "13:00", name: "Comida", foods: "", calories: "", notes: "", expanded: true },
-  { time: "17:00", name: "Colación vespertina", foods: "", calories: "", notes: "", expanded: true },
-  { time: "20:00", name: "Cena", foods: "", calories: "", notes: "", expanded: true },
+  { time: "08:00", name: "Desayuno", foods: "", calories: "", notes: "", expanded: true, items: [] },
+  { time: "11:00", name: "Colación matutina", foods: "", calories: "", notes: "", expanded: true, items: [] },
+  { time: "13:00", name: "Comida", foods: "", calories: "", notes: "", expanded: true, items: [] },
+  { time: "17:00", name: "Colación vespertina", foods: "", calories: "", notes: "", expanded: true, items: [] },
+  { time: "20:00", name: "Cena", foods: "", calories: "", notes: "", expanded: true, items: [] },
 ]
 
 function makeMeal(name = ""): MealDraft {
-  return { time: "", name, foods: "", calories: "", notes: "", expanded: true }
+  return { time: "", name, foods: "", calories: "", notes: "", expanded: true, items: [] }
 }
 
 function getInitialMeals(meals: DietMeal[]): MealDraft[] {
   if (!meals.length) return INITIAL_MEALS.map((meal) => ({ ...meal }))
-  return meals.map((meal) => ({ ...meal, expanded: true }))
+  return meals.map((meal) => ({ ...meal, expanded: true, items: [] }))
 }
 
 export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps) {
   const { patients, getNutritionConfig } = usePatients()
+  const { saveDietPlan } = useDiets()
   const { toast } = useToast()
   const [step, setStep] = useState("general")
   const [formData, setFormData] = useState({
@@ -82,7 +156,18 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
   const [configError, setConfigError] = useState<string | null>(null)
   const [foodMealIndex, setFoodMealIndex] = useState<number | null>(null)
   const [foodSearch, setFoodSearch] = useState("")
-  const [foodGroup, setFoodGroup] = useState("Todos")
+  const [foodGroup, setFoodGroup] = useState("all")
+  const [foodGroups, setFoodGroups] = useState<FoodGroupCatalogItem[]>([])
+  const [foodResults, setFoodResults] = useState<FoodCatalogItem[]>([])
+  const [foodLoading, setFoodLoading] = useState(false)
+  const [foodError, setFoodError] = useState<string | null>(null)
+  const [selectedFood, setSelectedFood] = useState<FoodDetails | null>(null)
+  const [selectedVariantId, setSelectedVariantId] = useState("")
+  const [selectedNutritionSourceId, setSelectedNutritionSourceId] = useState("")
+  const [selectedQuantity, setSelectedQuantity] = useState("100")
+  const [editorLoading, setEditorLoading] = useState(false)
+  const [editorError, setEditorError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
   const patientName = patients.find(
     (patient) => String(patient.id) === formData.patientId,
@@ -130,7 +215,134 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
     setNutritionConfig(null)
     setConfigError(null)
     setFoodMealIndex(null)
+    setEditorError(null)
+    setSaving(false)
   }, [open, editingDiet])
+
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    void api
+      .get<FoodGroupCatalogItem[]>("/food-groups")
+      .then((groups) => {
+        if (!cancelled) setFoodGroups(groups)
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setFoodError(
+            error instanceof Error
+              ? error.message
+              : "No fue posible cargar los grupos de alimentos.",
+          )
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open || !editingDiet) return
+    let cancelled = false
+    setEditorLoading(true)
+    setEditorError(null)
+    void api
+      .get<DietEditorResponse>(`/diets/${editingDiet.id}/editor`)
+      .then((editor) => {
+        if (cancelled) return
+        setMeals(
+          editor.meals.map((meal) => ({
+            id: String(meal.id),
+            time: meal.mealTime,
+            name: meal.name,
+            foods: meal.foods ?? "",
+            calories: String(meal.calories),
+            notes: meal.notes ?? "",
+            expanded: true,
+            legacyFoods: meal.items.length ? undefined : meal.foods || undefined,
+            items: meal.items.map((item) => ({
+              foodVariantId: item.foodVariantId,
+              foodName: item.foodName,
+              variantName: item.foodVariantName,
+              groupName: item.foodGroups.map((group) => group.name).join(", "),
+              quantity: String(item.quantity),
+              unit:
+                item.unit === "portion" || item.unit === "exchange"
+                  ? item.unit
+                  : "g",
+              ...(item.foodPortionId != null
+                ? { foodPortionId: item.foodPortionId }
+                : {}),
+              ...(item.exchangeItemId != null
+                ? { exchangeItemId: item.exchangeItemId }
+                : {}),
+              ...(item.nutrients[0]?.sourceId
+                ? { nutritionSourceId: item.nutrients[0].sourceId }
+                : {}),
+            })),
+          })),
+        )
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return
+        setEditorError(
+          error instanceof Error
+            ? error.message
+            : "No fue posible cargar los alimentos de esta dieta.",
+        )
+      })
+      .finally(() => {
+        if (!cancelled) setEditorLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [open, editingDiet])
+
+  useEffect(() => {
+    if (foodMealIndex === null) return
+    let cancelled = false
+    const timeout = window.setTimeout(() => {
+      setFoodLoading(true)
+      setFoodError(null)
+      const params = new URLSearchParams({ page: "1", limit: "30" })
+      if (foodSearch.trim()) params.set("search", foodSearch.trim())
+      if (foodGroup !== "all") params.set("groupId", foodGroup)
+      void api
+        .get<{ items: FoodCatalogItem[] }>(`/foods?${params.toString()}`)
+        .then((result) => {
+          if (!cancelled) setFoodResults(result.items)
+        })
+        .catch((error: unknown) => {
+          if (!cancelled) {
+            setFoodError(
+              error instanceof Error
+                ? error.message
+                : "No fue posible buscar alimentos.",
+            )
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setFoodLoading(false)
+        })
+    }, 250)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [foodMealIndex, foodSearch, foodGroup])
+
+  useEffect(() => {
+    const variant = selectedFood?.variants.find(
+      (item) => String(item.id) === selectedVariantId,
+    )
+    const sourceIds = [
+      ...new Set((variant?.nutrients ?? []).map((nutrient) => nutrient.sourceId)),
+    ]
+    setSelectedNutritionSourceId((current) =>
+      sourceIds.includes(Number(current)) ? current : String(sourceIds[0] ?? ""),
+    )
+  }, [selectedFood, selectedVariantId])
 
   useEffect(() => {
     if (!open || !formData.patientId) {
@@ -192,6 +404,72 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
     })
   }
 
+  const loadFoodDetails = async (food: FoodCatalogItem) => {
+    setFoodError(null)
+    setSelectedFood(null)
+    setSelectedVariantId("")
+    try {
+      const details = await api.get<FoodDetails>(`/foods/${food.id}`)
+      setSelectedFood(details)
+      setSelectedVariantId(
+        details.variants.length ? String(details.variants[0].id) : "",
+      )
+    } catch (error) {
+      setFoodError(
+        error instanceof Error
+          ? error.message
+          : "No fue posible cargar las variantes del alimento.",
+      )
+    }
+  }
+
+  const addSelectedFood = () => {
+    if (foodMealIndex === null || !selectedFood) return
+    const variant = selectedFood.variants.find(
+      (item) => String(item.id) === selectedVariantId,
+    )
+    const quantity = Number(selectedQuantity)
+    if (
+      !variant ||
+      !variant.nutrients?.length ||
+      !Number.isFinite(quantity) ||
+      quantity <= 0
+    ) {
+      setFoodError("Selecciona una variante e ingresa una cantidad mayor que cero.")
+      return
+    }
+
+    const groupName = selectedFood.groups.map((group) => group.name).join(", ")
+    setMeals((current) =>
+      current.map((meal, index) =>
+        index === foodMealIndex
+          ? {
+              ...meal,
+              items: [
+                ...meal.items,
+                {
+                  foodVariantId: variant.id,
+                  foodName: selectedFood.name,
+                  variantName: variant.name,
+                  groupName,
+                  quantity: String(quantity),
+                  unit: "g",
+                  ...(selectedNutritionSourceId
+                    ? { nutritionSourceId: Number(selectedNutritionSourceId) }
+                    : {}),
+                },
+              ],
+              legacyFoods: undefined,
+            }
+          : meal,
+      ),
+    )
+    setFoodMealIndex(null)
+    setSelectedFood(null)
+    setSelectedQuantity("100")
+    setSelectedVariantId("")
+  }
+
   const validateGeneral = () => {
     if (!formData.name.trim()) {
       toast({
@@ -209,6 +487,22 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
       })
       return false
     }
+    if (!formData.startDate) {
+      toast({
+        title: "Completa la vigencia",
+        description: "La fecha de inicio del plan es requerida.",
+        variant: "destructive",
+      })
+      return false
+    }
+    if (formData.endDate && formData.endDate < formData.startDate) {
+      toast({
+        title: "Revisa la vigencia",
+        description: "La fecha de fin no puede ser anterior a la fecha de inicio.",
+        variant: "destructive",
+      })
+      return false
+    }
     return true
   }
 
@@ -216,18 +510,93 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
     if (!nextOpen) {
       setFoodMealIndex(null)
       setFoodSearch("")
-      setFoodGroup("Todos")
+      setFoodGroup("all")
+      setSelectedFood(null)
     }
     onOpenChange(nextOpen)
   }
 
-  const handleSaveUnavailable = () => {
-    toast({
-      title: "Guardado pendiente de integración",
-      description:
-        "El backend actual no persiste alimentos estructurados ni sus cantidades. No guardamos una dieta incompleta.",
-      variant: "destructive",
-    })
+  const handleSave = async () => {
+    if (!validateGeneral()) return
+    if (editorLoading || editorError) {
+      toast({
+        title: "No se pudo cargar el plan",
+        description: editorError ?? "Espera a que termine la carga del plan.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    const savedMeals: DietPlanMealInput[] = completeMeals.map(
+      (meal, displayOrder) => ({
+        ...(meal.id ? { id: Number(meal.id) } : {}),
+        name: meal.name.trim(),
+        mealTime: meal.time,
+        displayOrder,
+        notes: meal.notes.trim() || null,
+        items: meal.items.map((item, sortOrder) => ({
+          foodVariantId: item.foodVariantId,
+          quantity: Number(item.quantity),
+          unit: item.unit,
+          ...(item.foodPortionId !== undefined
+            ? { foodPortionId: item.foodPortionId }
+            : {}),
+          ...(item.exchangeItemId !== undefined
+            ? { exchangeItemId: item.exchangeItemId }
+            : {}),
+          ...(item.nutritionSourceId !== undefined
+            ? { nutritionSourceId: item.nutritionSourceId }
+            : {}),
+          sortOrder,
+        })),
+        ...(meal.legacyFoods ? { legacyFoods: meal.legacyFoods } : {}),
+      }),
+    )
+    if (
+      savedMeals.some((meal) =>
+        meal.items.some(
+          (item) => !Number.isFinite(item.quantity) || item.quantity <= 0,
+        ),
+      )
+    ) {
+      toast({
+        title: "Revisa las cantidades",
+        description: "Cada alimento debe tener una cantidad mayor que cero.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    const data: DietPlanInput = {
+      name: formData.name.trim(),
+      patientId: formData.patientId,
+      startDate: formData.startDate,
+      endDate: formData.endDate,
+      calories: formData.calories,
+      objective: formData.objective,
+      notes: formData.notes,
+    }
+
+    setSaving(true)
+    try {
+      await saveDietPlan(editingDiet?.id, data, savedMeals)
+      toast({
+        title: editingDiet ? "Plan actualizado" : "Plan creado",
+        description: "Los cambios se guardaron como borrador.",
+      })
+      handleClose(false)
+    } catch (error) {
+      toast({
+        title: "No se pudo guardar el plan",
+        description:
+          error instanceof Error
+            ? error.message
+            : "No fue posible comunicarse con el servidor.",
+        variant: "destructive",
+      })
+    } finally {
+      setSaving(false)
+    }
   }
 
   const completeMeals = meals.filter((meal) => meal.name.trim() && meal.time)
@@ -507,56 +876,133 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
 
                         {meal.expanded && (
                           <CardContent className="space-y-3 p-4">
-                            {(meal.foods.trim() || meal.calories.trim()) && (
+                            {meal.legacyFoods && (
                               <div className="rounded-lg border bg-muted/30 p-3">
                                 <p className="text-xs font-medium text-muted-foreground">
                                   Contenido anterior guardado como texto
                                 </p>
-                                {meal.foods.trim() && (
-                                  <p className="mt-1 whitespace-pre-wrap text-sm">
-                                    {meal.foods}
-                                  </p>
-                                )}
+                                <p className="mt-1 whitespace-pre-wrap text-sm">
+                                  {meal.legacyFoods}
+                                </p>
                                 {meal.calories.trim() && (
                                   <p className="mt-1 text-xs text-muted-foreground">
                                     Calorías registradas anteriormente: {meal.calories} kcal
                                   </p>
                                 )}
                                 <p className="mt-2 text-xs text-muted-foreground">
-                                  Este contenido no se ha convertido a alimentos del catálogo.
+                                  Se conservará como texto histórico; agrega alimentos del catálogo para estructurarlo.
                                 </p>
                               </div>
                             )}
-                            <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(90px,.6fr)_minmax(130px,.8fr)_minmax(90px,.6fr)_40px] gap-3 px-2 text-xs font-medium text-muted-foreground md:grid">
-                              <span>Alimento / producto</span>
-                              <span>Grupo</span>
-                              <span>Cantidad</span>
-                              <span>Equivalente</span>
-                              <span className="text-center">Acciones</span>
-                            </div>
-                            <div className="rounded-lg border border-dashed bg-muted/10 px-4 py-5 text-center">
-                              <div className="mx-auto mb-2 flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                <Utensils className="size-4" />
-                              </div>
-                              <p className="text-sm font-medium">Aún no hay alimentos en esta comida</p>
-                              <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-                                Busca en el catálogo para añadir alimentos, cantidades, grupos y equivalencias.
+                            {editorLoading && editingDiet ? (
+                              <p role="status" className="text-sm text-muted-foreground">
+                                Cargando alimentos guardados...
                               </p>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="mt-3"
-                                onClick={() => {
-                                  setFoodMealIndex(index)
-                                  setFoodSearch("")
-                                  setFoodGroup("Todos")
-                                }}
-                              >
-                                <Plus className="mr-2 size-4" />
-                                Agregar alimento
-                              </Button>
-                            </div>
+                            ) : editorError ? (
+                              <p role="alert" className="text-sm text-destructive">
+                                {editorError}
+                              </p>
+                            ) : meal.items.length ? (
+                              <div className="space-y-2">
+                                {meal.items.map((item, itemIndex) => (
+                                  <div
+                                    key={`${item.foodVariantId}-${itemIndex}`}
+                                    className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[minmax(0,1fr)_120px_42px] sm:items-center"
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="truncate text-sm font-medium">
+                                        {item.foodName}
+                                        {item.variantName !== item.foodName
+                                          ? ` · ${item.variantName}`
+                                          : ""}
+                                      </p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {item.groupName || "Sin grupo asignado"}
+                                      </p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <Input
+                                        aria-label={`Cantidad de ${item.foodName}`}
+                                        type="number"
+                                        min="0.001"
+                                        step="0.001"
+                                        value={item.quantity}
+                                        onChange={(event) =>
+                                          updateMeal(index, {
+                                            items: meal.items.map((current, currentIndex) =>
+                                              currentIndex === itemIndex
+                                                ? { ...current, quantity: event.target.value }
+                                                : current,
+                                            ),
+                                          })
+                                        }
+                                      />
+                                      <span className="text-sm text-muted-foreground">
+                                        {item.unit === "portion"
+                                          ? "porc."
+                                          : item.unit === "exchange"
+                                            ? "eq."
+                                            : "g"}
+                                      </span>
+                                    </div>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon"
+                                      aria-label={`Quitar ${item.foodName}`}
+                                      onClick={() =>
+                                        updateMeal(index, {
+                                          items: meal.items.filter(
+                                            (_, currentIndex) => currentIndex !== itemIndex,
+                                          ),
+                                        })
+                                      }
+                                    >
+                                      <X className="size-4" />
+                                    </Button>
+                                  </div>
+                                ))}
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setFoodMealIndex(index)
+                                    setFoodSearch("")
+                                    setFoodGroup("all")
+                                    setSelectedFood(null)
+                                  }}
+                                >
+                                  <Plus className="mr-2 size-4" />
+                                  Agregar alimento
+                                </Button>
+                              </div>
+                            ) : (
+                              <div className="rounded-lg border border-dashed bg-muted/10 px-4 py-5 text-center">
+                                <div className="mx-auto mb-2 flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                  <Utensils className="size-4" />
+                                </div>
+                                <p className="text-sm font-medium">Aún no hay alimentos en esta comida</p>
+                                <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
+                                  Busca en el catálogo para añadir alimentos y cantidades.
+                                </p>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  className="mt-3"
+                                  onClick={() => {
+                                    setFoodMealIndex(index)
+                                    setFoodSearch("")
+                                    setFoodGroup("all")
+                                    setSelectedFood(null)
+                                  }}
+                                >
+                                  <Plus className="mr-2 size-4" />
+                                  Agregar alimento
+                                </Button>
+                              </div>
+                            )}
                             <div className="space-y-2">
                               <Label htmlFor={`meal-notes-${index}`} className="text-xs text-muted-foreground">
                                 Notas opcionales de la comida
@@ -642,7 +1088,7 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                       <div className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
                         <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-600" />
                         <p>
-                          El catálogo y el cálculo nutricional aún no están conectados. No se muestran estimaciones ni se aplican cambios automáticos.
+                          El cálculo nutricional se valida al guardar con la composición registrada en el catálogo.
                         </p>
                       </div>
                     </CardContent>
@@ -657,7 +1103,7 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                         <p className="font-medium">{formData.name || "Plan sin nombre"}</p>
                         <p className="text-muted-foreground">{patientName || "Sin paciente asignado"}</p>
                         <p className="text-muted-foreground">
-                          {completeMeals.length} comidas configuradas · 0 alimentos del catálogo
+                          {completeMeals.length} comidas configuradas · {meals.reduce((total, meal) => total + meal.items.length, 0)} alimentos
                         </p>
                       </CardContent>
                     </Card>
@@ -714,9 +1160,17 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                   </Button>
                 )}
                 {step === "summary" && (
-                  <Button type="button" onClick={handleSaveUnavailable}>
+                  <Button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={saving || editorLoading || Boolean(editorError)}
+                  >
                     <Check className="mr-2 size-4" />
-                    Guardado pendiente de catálogo
+                    {saving
+                      ? "Guardando..."
+                      : editingDiet
+                        ? "Guardar cambios"
+                        : "Guardar borrador"}
                   </Button>
                 )}
               </div>
@@ -725,9 +1179,15 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
         </DialogContent>
       </Dialog>
 
-      <Dialog open={foodMealIndex !== null} onOpenChange={(isOpen) => {
-        if (!isOpen) setFoodMealIndex(null)
-      }}>
+      <Dialog
+        open={foodMealIndex !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setFoodMealIndex(null)
+            setSelectedFood(null)
+          }
+        }}
+      >
         <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
@@ -751,44 +1211,177 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
               />
             </div>
             <div className="flex flex-wrap gap-2">
-              {FOOD_GROUPS.map((group) => (
+              <Button
+                type="button"
+                size="sm"
+                variant={foodGroup === "all" ? "default" : "outline"}
+                onClick={() => setFoodGroup("all")}
+              >
+                Todos
+              </Button>
+              {foodGroups.map((group) => (
                 <Button
-                  key={group}
+                  key={group.id}
                   type="button"
                   size="sm"
-                  variant={foodGroup === group ? "default" : "outline"}
-                  onClick={() => setFoodGroup(group)}
+                  variant={foodGroup === String(group.id) ? "default" : "outline"}
+                  onClick={() => setFoodGroup(String(group.id))}
                 >
-                  {group}
+                  {group.name}
                 </Button>
               ))}
             </div>
-            <div className="rounded-xl border border-dashed px-5 py-10 text-center">
-              <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                <Search className="size-5" />
-              </div>
-              <p className="font-medium">Catálogo de alimentos pendiente de conexión</p>
-              <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-                Los productos, grupos, porciones y valores nutricionales se cargarán desde el catálogo real. No se muestran alimentos de ejemplo como si fueran datos disponibles.
-              </p>
+            <div className="max-h-56 space-y-2 overflow-y-auto rounded-lg border p-2">
+              {foodLoading ? (
+                <p role="status" className="py-5 text-center text-sm text-muted-foreground">
+                  Buscando alimentos...
+                </p>
+              ) : foodError ? (
+                <p role="alert" className="py-5 text-center text-sm text-destructive">
+                  {foodError}
+                </p>
+              ) : foodResults.length ? (
+                foodResults.map((food) => (
+                  <Button
+                    key={food.id}
+                    type="button"
+                    variant="ghost"
+                    className="h-auto w-full justify-start py-2 text-left"
+                    onClick={() => void loadFoodDetails(food)}
+                  >
+                    <div className="min-w-0">
+                      <span className="block truncate font-medium">{food.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {food.description || `Unidad base: ${food.defaultUnit}`}
+                      </span>
+                    </div>
+                  </Button>
+                ))
+              ) : (
+                <p className="py-5 text-center text-sm text-muted-foreground">
+                  No se encontraron alimentos para esta búsqueda.
+                </p>
+              )}
             </div>
-            <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
-              <div className="space-y-2">
-                <Label htmlFor="selected-food">Alimento seleccionado</Label>
-                <Input id="selected-food" placeholder="Selecciona un producto del catálogo" disabled />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="selected-food-quantity">Cantidad</Label>
-                <div className="flex gap-2">
-                  <Input id="selected-food-quantity" type="number" min="0" placeholder="—" disabled />
-                  <span className="flex h-10 items-center rounded-md border px-3 text-sm text-muted-foreground">g</span>
+            {selectedFood && (
+              <div className="space-y-3 rounded-lg border p-4">
+                <div>
+                  <p className="font-medium">{selectedFood.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {selectedFood.groups.length
+                      ? selectedFood.groups.map((group) => group.name).join(", ")
+                      : "Sin grupo"}
+                  </p>
                 </div>
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
+                  <div className="space-y-2">
+                    <Label htmlFor="selected-food-variant">Variante</Label>
+                    <Select
+                      value={selectedVariantId}
+                      onValueChange={setSelectedVariantId}
+                    >
+                      <SelectTrigger id="selected-food-variant">
+                        <SelectValue placeholder="Seleccionar variante" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {selectedFood.variants.map((variant) => (
+                          <SelectItem key={variant.id} value={String(variant.id)}>
+                            {variant.name}
+                            {variant.preparation ? ` · ${variant.preparation}` : ""}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="selected-food-quantity">Cantidad</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="selected-food-quantity"
+                        type="number"
+                        min="0.001"
+                        step="0.001"
+                        value={selectedQuantity}
+                        onChange={(event) => setSelectedQuantity(event.target.value)}
+                      />
+                      <span className="flex h-10 items-center rounded-md border px-3 text-sm text-muted-foreground">
+                        g
+                      </span>
+                    </div>
+                  </div>
+                  {new Set(
+                    (selectedFood.variants.find(
+                      (variant) => String(variant.id) === selectedVariantId,
+                    )?.nutrients ?? []).map((nutrient) => nutrient.sourceId),
+                  ).size > 1 && (
+                    <div className="space-y-2">
+                      <Label htmlFor="selected-food-source">Fuente nutricional</Label>
+                      <Select
+                        value={selectedNutritionSourceId}
+                        onValueChange={setSelectedNutritionSourceId}
+                      >
+                        <SelectTrigger id="selected-food-source">
+                          <SelectValue placeholder="Seleccionar fuente" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[
+                            ...new Map(
+                              (selectedFood.variants.find(
+                                (variant) => String(variant.id) === selectedVariantId,
+                              )?.nutrients ?? []).map((nutrient) => [
+                                nutrient.sourceId,
+                                nutrient,
+                              ]),
+                            ).values(),
+                          ].map((nutrient) => (
+                            <SelectItem
+                              key={nutrient.sourceId}
+                              value={String(nutrient.sourceId)}
+                            >
+                              {nutrient.sourceName ?? nutrient.sourceCode ?? `Fuente ${nutrient.sourceId}`}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+                {!selectedFood.variants.length && (
+                  <p role="alert" className="text-sm text-destructive">
+                    Este alimento no tiene variantes disponibles para agregarlo al plan.
+                  </p>
+                )}
+                {selectedFood.variants.length > 0 &&
+                  !selectedFood.variants.find(
+                    (variant) => String(variant.id) === selectedVariantId,
+                  )?.nutrients?.length && (
+                    <p role="alert" className="text-sm text-destructive">
+                      La variante no tiene composición nutricional y no se puede calcular en una dieta.
+                    </p>
+                  )}
               </div>
-            </div>
-            <div className="flex justify-end">
-              <Button type="button" variant="outline" onClick={() => setFoodMealIndex(null)}>
-                <X className="mr-2 size-4" />
+            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setFoodMealIndex(null)}
+              >
                 Cerrar
+              </Button>
+              <Button
+                type="button"
+                onClick={addSelectedFood}
+                disabled={
+                  !selectedFood ||
+                  !selectedVariantId ||
+                  !selectedFood.variants.find(
+                    (variant) => String(variant.id) === selectedVariantId,
+                  )?.nutrients?.length
+                }
+              >
+                <Plus className="mr-2 size-4" />
+                Agregar a la comida
               </Button>
             </div>
           </div>
