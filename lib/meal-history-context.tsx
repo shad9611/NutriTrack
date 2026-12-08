@@ -154,6 +154,12 @@ export function MealHistoryProvider({
       setLoading(false);
       return;
     }
+    if (user.role === "client") {
+      setMealHistory([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
 
     let cancelled = false;
     setLoading(true);
@@ -172,7 +178,7 @@ export function MealHistoryProvider({
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user?.id, loadMealHistory]);
+  }, [authLoading, user, loadMealHistory]);
 
   const addMealToHistory = async (
     meal: NewMealHistory,

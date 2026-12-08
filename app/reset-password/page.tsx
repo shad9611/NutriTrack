@@ -3,7 +3,7 @@
 import type React from "react"
 
 import { useState, useEffect } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -14,10 +14,9 @@ import { Utensils, ArrowLeft, CheckCircle2 } from "lucide-react"
 
 export default function ResetPasswordPage() {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const { resetPassword } = useAuth()
-  const [email, setEmail] = useState("")
-  const [code, setCode] = useState("")
+  const [token, setToken] = useState("")
+  const [tokenResolved, setTokenResolved] = useState(false)
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [error, setError] = useState("")
@@ -25,11 +24,19 @@ export default function ResetPasswordPage() {
   const [success, setSuccess] = useState(false)
 
   useEffect(() => {
-    const emailParam = searchParams.get("email")
-    if (emailParam) {
-      setEmail(emailParam)
+    const resetToken = new URLSearchParams(
+      window.location.hash.slice(1),
+    ).get("token")
+    if (resetToken) {
+      setToken(resetToken)
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}`,
+      )
     }
-  }, [searchParams])
+    setTokenResolved(true)
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -48,7 +55,8 @@ export default function ResetPasswordPage() {
     setLoading(true)
 
     try {
-      await resetPassword(email, code, newPassword)
+      await resetPassword(token, newPassword)
+      setToken("")
       setSuccess(true)
       setTimeout(() => {
         router.push("/login")
@@ -58,6 +66,32 @@ export default function ResetPasswordPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (!tokenResolved || (!token && !success)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold">
+              {!tokenResolved ? "Validando enlace..." : "Enlace inválido o vencido"}
+            </CardTitle>
+            <CardDescription>
+              {!tokenResolved
+                ? "Espera un momento."
+                : "Solicita un nuevo enlace de recuperación para continuar."}
+            </CardDescription>
+          </CardHeader>
+          {tokenResolved && (
+            <CardContent>
+              <Button asChild className="w-full">
+                <Link href="/forgot-password">Solicitar nuevo enlace</Link>
+              </Button>
+            </CardContent>
+          )}
+        </Card>
+      </div>
+    )
   }
 
   if (success) {
@@ -92,36 +126,11 @@ export default function ResetPasswordPage() {
             </div>
           </div>
           <CardTitle className="text-2xl font-bold">Restablecer contraseña</CardTitle>
-          <CardDescription>Ingresa el código de verificación y tu nueva contraseña</CardDescription>
+          <CardDescription>Elige una nueva contraseña para tu cuenta</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             {error && <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="tu@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="code">Código de verificación</Label>
-              <Input
-                id="code"
-                type="text"
-                placeholder="123456"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                required
-                disabled={loading}
-                maxLength={6}
-              />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="newPassword">Nueva contraseña</Label>
               <Input

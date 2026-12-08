@@ -3,7 +3,6 @@
 import type React from "react"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -13,12 +12,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Utensils, ArrowLeft } from "lucide-react"
 
 export default function ForgotPasswordPage() {
-  const router = useRouter()
   const { requestPasswordReset } = useAuth()
   const [email, setEmail] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const [code, setCode] = useState("")
+  const [submitted, setSubmitted] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,19 +24,14 @@ export default function ForgotPasswordPage() {
     setLoading(true)
 
     try {
-      const generatedCode = await requestPasswordReset(email)
-      setCode(generatedCode)
-      // In production, the code would be sent via email
-      // For development, we'll show it to the user
+      await requestPasswordReset(email)
+      setEmail("")
+      setSubmitted(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al solicitar restablecimiento")
     } finally {
       setLoading(false)
     }
-  }
-
-  const handleContinue = () => {
-    router.push(`/reset-password?email=${encodeURIComponent(email)}`)
   }
 
   return (
@@ -52,10 +45,12 @@ export default function ForgotPasswordPage() {
           </div>
           <CardTitle className="text-2xl font-bold">¿Olvidaste tu contraseña?</CardTitle>
           <CardDescription>
-            {code ? "Código de verificación generado" : "Ingresa tu email y te enviaremos un código de verificación"}
+            {submitted
+              ? "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
+              : "Ingresa tu correo y te enviaremos un enlace de recuperación."}
           </CardDescription>
         </CardHeader>
-        {!code ? (
+        {!submitted ? (
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
               {error && <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
@@ -74,7 +69,7 @@ export default function ForgotPasswordPage() {
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Enviando..." : "Enviar código"}
+                {loading ? "Enviando..." : "Enviar enlace"}
               </Button>
               <Link
                 href="/login"
@@ -88,15 +83,17 @@ export default function ForgotPasswordPage() {
         ) : (
           <CardContent className="space-y-4">
             <div className="rounded-md bg-primary/10 p-4 space-y-2">
-              <p className="text-sm font-medium text-center">Tu código de verificación es:</p>
-              <p className="text-3xl font-bold text-center text-primary tracking-wider">{code}</p>
-              <p className="text-xs text-muted-foreground text-center">Este código expirará en 10 minutos</p>
+              <p className="text-sm text-center">
+                Revisa tu correo y sigue el enlace. Por seguridad, la pantalla muestra el mismo mensaje aunque la cuenta no exista.
+              </p>
+              <p className="text-xs text-muted-foreground text-center">
+                El enlace vence en 15 minutos y solo puede usarse una vez.
+              </p>
             </div>
-            <p className="text-sm text-muted-foreground text-center">
-              En un entorno de producción, este código se enviaría a tu email.
-            </p>
-            <Button onClick={handleContinue} className="w-full">
-              Continuar con el restablecimiento
+            <Button asChild className="w-full">
+              <Link href="/login">
+                Volver al inicio de sesión
+              </Link>
             </Button>
           </CardContent>
         )}

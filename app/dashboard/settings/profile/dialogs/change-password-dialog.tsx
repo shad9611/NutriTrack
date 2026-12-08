@@ -18,11 +18,16 @@ import { Label } from "@/components/ui/label";
 interface ChangePasswordDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSave: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<void>;
 }
 
 export function ChangePasswordDialog({
   open,
   onOpenChange,
+  onSave,
 }: ChangePasswordDialogProps) {
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
@@ -31,23 +36,35 @@ export function ChangePasswordDialog({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const passwordsMatch =
     newPassword.length > 0 &&
     newPassword === confirmation;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!currentPassword || !newPassword || !passwordsMatch) {
       return;
     }
 
-    // TODO: conectar con PATCH /auth/password
-
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmation("");
-
-    onOpenChange(false);
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(currentPassword, newPassword);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmation("");
+      onOpenChange(false);
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "No fue posible cambiar la contraseña.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -110,6 +127,11 @@ export function ChangePasswordDialog({
               Las contraseñas no coinciden.
             </p>
           )}
+          {error && (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
         <DialogFooter>
@@ -126,11 +148,12 @@ export function ChangePasswordDialog({
             disabled={
               !currentPassword ||
               !newPassword ||
-              !passwordsMatch
+              !passwordsMatch ||
+              saving
             }
             onClick={handleSave}
           >
-            Cambiar contraseña
+            {saving ? "Guardando..." : "Cambiar contraseña"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -6,12 +6,11 @@ import {
   Check,
   KeyRound,
   Mail,
-  Phone,
-  ShieldCheck,
   Trash2,
   User,
   UserRound,
 } from "lucide-react";
+import Image from "next/image";
 
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
@@ -24,10 +23,17 @@ import { ChangePasswordDialog } from "./dialogs/change-password-dialog";
 import { DeleteAccountDialog } from "./dialogs/delete-account-dialog";
 
 export function ProfileSettings() {
-  const { user } = useAuth();
+  const {
+    user,
+    updateProfile,
+    updateAvatar,
+    changePassword,
+    deleteAccount,
+  } = useAuth();
 
   const [name, setName] = useState(user?.name ?? "");
-  const [phone, setPhone] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
@@ -35,12 +41,21 @@ export function ProfileSettings() {
 
   const isNutritionist = user?.role === "nutritionist";
 
-  const handleSavePersonalInformation = () => {
-    // TODO: conectar con PATCH /users/me
-    console.log({
-      name,
-      phone,
-    });
+  const handleSavePersonalInformation = async () => {
+    setSavingProfile(true);
+    setProfileError(null);
+    try {
+      const updatedUser = await updateProfile(name);
+      setName(updatedUser.name);
+    } catch (saveError) {
+      setProfileError(
+        saveError instanceof Error
+          ? saveError.message
+          : "No fue posible guardar el perfil.",
+      );
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   return (
@@ -61,8 +76,18 @@ export function ProfileSettings() {
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
               {/* Avatar */}
               <div className="relative mx-auto sm:mx-0">
-                <div className="flex size-28 items-center justify-center overflow-hidden rounded-full border-4 border-background bg-primary/10 text-primary shadow-sm">
-                  <UserRound className="size-14" />
+                <div className="relative flex size-28 items-center justify-center overflow-hidden rounded-full border-4 border-background bg-primary/10 text-primary shadow-sm">
+                  {user?.avatarUrl ? (
+                    <Image
+                      src={user.avatarUrl}
+                      alt={`Foto de ${user.name}`}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  ) : (
+                    <UserRound className="size-14" />
+                  )}
                 </div>
 
                 <button
@@ -157,22 +182,6 @@ export function ProfileSettings() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone">Teléfono</Label>
-
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-
-                  <Input
-                    id="phone"
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    placeholder="667 123 4567"
-                    className="pl-9"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
                 <Label>Tipo de cuenta</Label>
 
                 <Input
@@ -183,9 +192,19 @@ export function ProfileSettings() {
             </div>
 
 
+            {profileError && (
+              <p className="text-sm text-destructive" role="alert">
+                {profileError}
+              </p>
+            )}
+
             <div className="flex justify-end">
-              <Button type="button" onClick={handleSavePersonalInformation}>
-                Guardar cambios
+              <Button
+                type="button"
+                onClick={handleSavePersonalInformation}
+                disabled={savingProfile || !name.trim() || name.trim() === user?.name}
+              >
+                {savingProfile ? "Guardando..." : "Guardar cambios"}
               </Button>
             </div>
           </CardContent>
@@ -196,41 +215,23 @@ export function ProfileSettings() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ShieldCheck className="size-5 text-primary" />
+                <User className="size-5 text-primary" />
                 Información profesional
               </CardTitle>
 
               <p className="text-sm text-muted-foreground">
-                Información relacionada con tu práctica profesional.
+                Datos profesionales registrados en la cuenta.
               </p>
             </CardHeader>
 
             <CardContent>
-              <div className="grid gap-6 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="license">Cédula profesional</Label>
-
-                  <Input
-                    id="license"
-                    defaultValue={user?.professionalLicense ?? ""}
-                    placeholder="Número de cédula profesional"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="specialty">Especialidad</Label>
-
-                  <Input
-                    id="specialty"
-                    placeholder="Ej. Nutrición clínica"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-6 flex justify-end">
-                <Button type="button">
-                  Guardar información
-                </Button>
+              <div className="space-y-2">
+                <Label htmlFor="license">Cédula profesional</Label>
+                <Input
+                  id="license"
+                  value={user?.professionalLicense ?? ""}
+                  readOnly
+                />
               </div>
             </CardContent>
           </Card>
@@ -311,16 +312,24 @@ export function ProfileSettings() {
       <AvatarDialog
         open={avatarDialogOpen}
         onOpenChange={setAvatarDialogOpen}
+        onSave={async (file) => {
+          await updateAvatar(file);
+        }}
       />
 
       <ChangePasswordDialog
         open={passwordDialogOpen}
         onOpenChange={setPasswordDialogOpen}
+        onSave={changePassword}
       />
 
       <DeleteAccountDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
+        onDelete={async (currentPassword) => {
+          await deleteAccount(currentPassword);
+          window.location.assign("/login");
+        }}
       /> 
     </>
   );

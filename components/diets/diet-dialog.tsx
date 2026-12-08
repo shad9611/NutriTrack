@@ -34,7 +34,6 @@ import type {
   Diet,
   DietMeal,
   DietPlanInput,
-  DietPlanItemInput,
   DietPlanMealInput,
 } from "@/lib/diets-context"
 import { useDiets } from "@/lib/diets-context"
@@ -388,10 +387,6 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
   const addMeal = () => {
     if (meals.length >= MEAL_LIMIT) return
     setMeals((current) => [...current, makeMeal(`Comida ${current.length + 1}`)])
-  }
-
-  const removeMeal = (index: number) => {
-    setMeals((current) => current.filter((_, mealIndex) => mealIndex !== index))
   }
 
   const moveMeal = (index: number, direction: -1 | 1) => {

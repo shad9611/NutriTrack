@@ -120,7 +120,7 @@ export function generateDietPDF(diet: DietPlan, patient: Patient) {
   yPosition += 8
 
   // Create meals data for the table
-  diet.meals.forEach((meal, index) => {
+  diet.meals.forEach((meal) => {
     // Check if we need a new page
     if (yPosition > 250) {
       doc.addPage()

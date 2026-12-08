@@ -11,12 +11,13 @@ import { Eye, EyeOff, HeartPulse, Utensils, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useEffect } from "react";
 
 type UserType = "nutritionist" | "client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, user } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,6 +25,12 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [userType, setUserType] = useState<UserType>("nutritionist");
+
+  useEffect(() => {
+    if (user) {
+      router.replace(user.role === "client" ? "/patient/diets" : "/dashboard");
+    }
+  }, [router, user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +40,6 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      router.push("/dashboard");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "No fue posible iniciar sesión",

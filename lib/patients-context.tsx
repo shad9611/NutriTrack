@@ -7,74 +7,22 @@ import {
   useEffect,
   type ReactNode,
 } from "react";
-import { api } from "./api";
 import { useAuth } from "./auth-context";
+import type {
+  NutritionConfigInput,
+  Patient,
+  PatientInput,
+  PatientNutritionConfig,
+} from "@/contracts/patients";
+import { getPatientsFromResponse, toPatient } from "@/services/patients.mapper";
+import { patientsService } from "@/services/patients.service";
 
-export interface Patient {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  age: string;
-  gender: string;
-  height: string;
-  weight: string;
-  objective: string;
-  medicalHistory: string;
-  allergies: string;
-  status: "active" | "inactive";
-  createdAt: string;
-  activeDietPlan?: boolean;
-}
-
-export interface PatientNutritionConfig {
-  id: number;
-  patientId: number;
-  proteinPercentage: number;
-  carbohydratePercentage: number;
-  fatPercentage: number;
-  waterMlPerKg: number;
-  fiberGramsPer1000Kcal: number;
-  energyAdjustmentType: "fixed" | "percentage";
-  energyAdjustmentValue: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface PatientResponse {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  age: number;
-  gender: string;
-  height: string | null;
-  weight: string | null;
-  objective: string | null;
-  medicalHistory: string | null;
-  allergies: string | null;
-  status: "active" | "inactive";
-  createdAt: string;
-  activeDietPlan?: boolean;
-}
-
-type PatientsListResponse =
-  | PatientResponse[]
-  | {
-      items: PatientResponse[];
-    };
-
-export interface NutritionConfigInput {
-  proteinPercentage: number;
-  carbohydratePercentage: number;
-  fatPercentage: number;
-  waterMlPerKg: number;
-  fiberGramsPer1000Kcal: number;
-  energyAdjustmentType: "fixed" | "percentage";
-  energyAdjustmentValue: number;
-}
-
-type PatientInput = Omit<Patient, "id" | "createdAt">;
+export type {
+  NutritionConfigInput,
+  PatientNutritionConfig,
+  Patient,
+  PatientInput,
+} from "@/contracts/patients";
 
 interface PatientsContextType {
   patients: Patient[];
@@ -94,30 +42,6 @@ const PatientsContext = createContext<PatientsContextType | undefined>(
   undefined,
 );
 
-function toPatient(patient: PatientResponse): Patient {
-  return {
-    ...patient,
-    age: String(patient.age),
-    height: patient.height ?? "",
-    weight: patient.weight ?? "",
-    objective: patient.objective ?? "",
-    medicalHistory: patient.medicalHistory ?? "",
-    allergies: patient.allergies ?? "",
-  };
-}
-
-function getPatientsFromResponse(response: PatientsListResponse): PatientResponse[] {
-  if (Array.isArray(response)) {
-    return response;
-  }
-
-  if (Array.isArray(response.items)) {
-    return response.items;
-  }
-
-  throw new Error("La respuesta de pacientes no tiene un formato reconocido");
-}
-
 export function PatientsProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -133,13 +57,19 @@ export function PatientsProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
+    if (user.role === "client") {
+      setPatients([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
 
     let cancelled = false;
     setLoading(true);
     setError(null);
 
-    void api
-      .get<PatientsListResponse>("/patients")
+    void patientsService
+      .list()
       .then((result) => {
         if (!cancelled) {
           setPatients(getPatientsFromResponse(result).map(toPatient));
@@ -161,19 +91,13 @@ export function PatientsProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user?.id]);
+  }, [authLoading, user]);
 
   const createPatient = async (data: PatientInput) => {
     setError(null);
 
     try {
-      const patient = await api.post<PatientResponse>("/patients", {
-        ...data,
-        height: data.height || undefined,
-        weight: data.weight || undefined,
-      });
-      console.log(patient)
-
+      const patient = await patientsService.create(data);
       setPatients((current) => [toPatient(patient), ...current]);
     } catch (requestError) {
       const message =
@@ -190,11 +114,7 @@ export function PatientsProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     try {
-      const patient = await api.patch<PatientResponse>(`/patients/${id}`, {
-        ...data,
-        height: data.height || undefined,
-        weight: data.weight || undefined,
-      });
+      const patient = await patientsService.update(id, data);
 
       setPatients((current) =>
         current.map((item) => (item.id === id ? toPatient(patient) : item)),
@@ -214,7 +134,7 @@ export function PatientsProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     try {
-      await api.delete<void>(`/patients/${id}`);
+      await patientsService.remove(id);
 
       setPatients((current) => current.filter((patient) => patient.id !== id));
     } catch (requestError) {
@@ -231,19 +151,14 @@ export function PatientsProvider({ children }: { children: ReactNode }) {
   const getNutritionConfig = async (
     patientId: number,
   ): Promise<PatientNutritionConfig> => {
-    return api.get<PatientNutritionConfig>(
-      `/patients/${patientId}/nutrition-config`,
-    );
+    return patientsService.getNutritionConfig(patientId);
   };
 
   const updateNutritionConfig = async (
     patientId: number,
     data: NutritionConfigInput,
   ): Promise<PatientNutritionConfig> => {
-    return api.put<PatientNutritionConfig>(
-      `/patients/${patientId}/nutrition-config`,
-      data,
-    );
+    return patientsService.updateNutritionConfig(patientId, data);
   };
 
   return (

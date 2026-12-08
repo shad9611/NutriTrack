@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Camera, ImagePlus, Trash2 } from "lucide-react";
+import Image from "next/image";
 
 import {
   Dialog,
@@ -16,19 +17,29 @@ import { Button } from "@/components/ui/button";
 interface AvatarDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSave: (file: File) => Promise<void>;
 }
 
 export function AvatarDialog({
   open,
   onOpenChange,
+  onSave,
 }: AvatarDialogProps) {
   const [preview, setPreview] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
       setPreview(null);
+      setFile(null);
+      setError(null);
     }
-  }, [open]);
+  }, [open, preview]);
 
   const handleFileChange = (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -39,11 +50,15 @@ export function AvatarDialog({
       return;
     }
 
-    if (!file.type.startsWith("image/")) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      handleRemove();
+      setError("Selecciona una imagen JPG, PNG o WebP.");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
+      handleRemove();
+      setError("La imagen no puede superar los 5 MB.");
       return;
     }
 
@@ -56,15 +71,35 @@ export function AvatarDialog({
 
       return url;
     });
+    setFile(file);
+    setError(null);
   };
 
   const handleRemove = () => {
+    if (preview) {
+      URL.revokeObjectURL(preview);
+    }
     setPreview(null);
+    setFile(null);
   };
 
-  const handleSave = () => {
-    // TODO: conectar con almacenamiento/backend
-    onOpenChange(false);
+  const handleSave = async () => {
+    if (!file) return;
+
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(file);
+      onOpenChange(false);
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "No fue posible guardar la imagen.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -81,9 +116,12 @@ export function AvatarDialog({
         <div className="flex flex-col items-center gap-6 py-4">
           <div className="flex size-40 items-center justify-center overflow-hidden rounded-full border-4 border-border bg-primary/10 text-primary">
             {preview ? (
-              <img
+              <Image
                 src={preview}
                 alt="Vista previa"
+                width={160}
+                height={160}
+                unoptimized
                 className="size-full object-cover"
               />
             ) : (
@@ -123,6 +161,11 @@ export function AvatarDialog({
           <p className="text-center text-xs text-muted-foreground">
             JPG, PNG o WebP. Tamaño máximo de 5 MB.
           </p>
+          {error && (
+            <p className="text-center text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
         <DialogFooter>
@@ -136,10 +179,10 @@ export function AvatarDialog({
 
           <Button
             type="button"
-            disabled={!preview}
+            disabled={!file || saving}
             onClick={handleSave}
           >
-            Guardar foto
+            {saving ? "Guardando..." : "Guardar foto"}
           </Button>
         </DialogFooter>
       </DialogContent>

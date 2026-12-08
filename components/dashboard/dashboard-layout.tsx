@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -79,6 +79,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (user?.role === "client") router.replace("/patient/diets");
+  }, [router, user]);
 
   const handleLogout = () => {
     logout();

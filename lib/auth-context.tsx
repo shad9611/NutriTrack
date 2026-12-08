@@ -8,13 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api } from "./api";
+import { sessionStorage } from "./auth/session-storage";
+import { authService } from "@/services/auth.service";
+import { usersService } from "@/services/users.service";
 
+export type UserRole = "nutritionist" | "client" | "admin";
 
-
-type UserRole = "nutritionist" | "client" | "admin";
-
-interface User {
+export interface User {
   id: number;
   email: string;
   name: string;
@@ -22,12 +22,7 @@ interface User {
   professionalLicense?: string | null;
   professionalLicenseStatus?: "pending" | "verified" | "rejected" | null;
   status?: boolean;
-  avatarKey: string | null
-}
-
-interface AuthResponse {
-  accessToken: string;
-  user: User;
+  avatarUrl: string | null;
 }
 
 interface AuthContextType {
@@ -45,12 +40,19 @@ interface AuthContextType {
   ) => Promise<void>;
 
   logout: () => void;
+  updateCurrentUser: (user: User) => void;
+  updateProfile: (name: string) => Promise<User>;
+  updateAvatar: (file: File) => Promise<User>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<void>;
+  deleteAccount: (currentPassword: string) => Promise<void>;
 
-  requestPasswordReset: (email: string) => Promise<string>;
+  requestPasswordReset: (email: string) => Promise<void>;
 
   resetPassword: (
-    email: string,
-    code: string,
+    token: string,
     newPassword: string,
   ) => Promise<void>;
 }
@@ -63,12 +65,14 @@ const DEMO_USER: User = {
   professionalLicense: "123456",
   professionalLicenseStatus: "verified",
   status: true,
-  avatarKey: 'https://lh3.googleusercontent.com/a/ACg8ocITXBeD4JMc_q2gIQ5JF9lyq2VNLs06WQo6LhLk_55yhxknQ2g=s192-c-mo'
+  avatarUrl: null,
 };
 
 const DEMO_ACCESS_TOKEN = "demo-access-token";
 
-const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+const IS_DEMO_MODE =
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -80,8 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * Limpiar sesión
    */
   const clearSession = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("accessToken");
+    sessionStorage.clear();
     setUser(null);
   };
 
@@ -90,19 +93,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    */
   useEffect(() => {
     const restoreSession = async () => {
-      const accessToken = localStorage.getItem("accessToken");
+      const accessToken = sessionStorage.getAccessToken();
 
       if (!accessToken) {
-        
-        localStorage.removeItem("user");
         setLoading(false);
         return;
       }
 
       try {
-        const currentUser = await api.get<User>("/auth/me");
-
-        localStorage.setItem("user", JSON.stringify(currentUser));
+        if (IS_DEMO_MODE && accessToken === DEMO_ACCESS_TOKEN) {
+          setUser(DEMO_USER);
+          return;
+        }
+        const currentUser = await authService.getCurrentUser();
         setUser(currentUser);
       } catch {
         clearSession();
@@ -154,18 +157,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (IS_DEMO_MODE) {
-      localStorage.setItem("accessToken", DEMO_ACCESS_TOKEN);
-      localStorage.setItem("user", JSON.stringify(DEMO_USER));
+      sessionStorage.setAccessToken(DEMO_ACCESS_TOKEN);
 
       setUser(DEMO_USER);
 
       return;
     }
 
-    const authData = await api.post<AuthResponse>("/auth/login", {
-      email: normalizedEmail,
-      password,
-    });
+    const authData = await authService.login(normalizedEmail, password);
 
     if (!authData?.accessToken || !authData?.user) {
       throw new Error(
@@ -173,8 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
 
-    localStorage.setItem("accessToken", authData.accessToken);
-    localStorage.setItem("user", JSON.stringify(authData.user));
+    sessionStorage.setAccessToken(authData.accessToken);
 
     setUser(authData.user);
   };
@@ -219,16 +217,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
 
-    const authData = await api.post<AuthResponse>("/auth/register", {
+    const authData = await authService.register({
       name: normalizedName,
       email: normalizedEmail,
       password,
       role: userType,
-      ...(userType === "nutritionist"
-        ? {
-          professionalLicense: normalizedLicense,
-        }
-        : {}),
+      ...(userType === "nutritionist" ? { professionalLicense: normalizedLicense } : {}),
     });
 
     if (!authData?.accessToken || !authData?.user) {
@@ -237,8 +231,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
 
-    localStorage.setItem("accessToken", authData.accessToken);
-    localStorage.setItem("user", JSON.stringify(authData.user));
+    sessionStorage.setAccessToken(authData.accessToken);
 
     setUser(authData.user);
   };
@@ -250,30 +243,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession();
   };
 
+  const updateCurrentUser = (updatedUser: User) => {
+    setUser(updatedUser);
+  };
+
+  const updateProfile = async (name: string) => {
+    const updatedUser = await usersService.updateProfile(name);
+    setUser(updatedUser);
+    return updatedUser;
+  };
+
+  const updateAvatar = async (file: File) => {
+    const updatedUser = await usersService.updateAvatar(file);
+    setUser(updatedUser);
+    return updatedUser;
+  };
+
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string,
+  ) => {
+    await usersService.changePassword(currentPassword, newPassword);
+  };
+
+  const deleteAccount = async (currentPassword: string) => {
+    await usersService.deleteAccount(currentPassword);
+    clearSession();
+  };
+
   /*
    * SOLICITAR RECUPERACIÓN
    */
   const requestPasswordReset = async (
     email: string,
-  ): Promise<string> => {
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (!normalizedEmail) {
-      throw new Error("El correo electrónico es obligatorio");
-    }
-
-    return api.post<string>("/auth/password-reset/request", {
-      email: normalizedEmail,
-    });
-  };
-
-  /*
-   * RESTABLECER CONTRASEÑA
-   */
-  const resetPassword = async (
-    email: string,
-    code: string,
-    newPassword: string,
   ): Promise<void> => {
     const normalizedEmail = email.trim().toLowerCase();
 
@@ -281,8 +283,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error("El correo electrónico es obligatorio");
     }
 
-    if (!code) {
-      throw new Error("El código de verificación es obligatorio");
+    await authService.requestPasswordReset(normalizedEmail);
+  };
+
+  /*
+   * RESTABLECER CONTRASEÑA
+   */
+  const resetPassword = async (
+    token: string,
+    newPassword: string,
+  ): Promise<void> => {
+    if (!token) {
+      throw new Error("El enlace de recuperación no es válido o ha expirado");
     }
 
     if (newPassword.length < 6) {
@@ -291,11 +303,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
 
-    await api.post("/auth/password-reset/confirm", {
-      email: normalizedEmail,
-      code,
-      newPassword,
-    });
+    await authService.resetPassword(token, newPassword);
   };
 
   return (
@@ -306,6 +314,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
+        updateCurrentUser,
+        updateProfile,
+        updateAvatar,
+        changePassword,
+        deleteAccount,
         requestPasswordReset,
         resetPassword,
       }}

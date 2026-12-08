@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 interface DeleteAccountDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onDelete: (currentPassword: string) => Promise<void>;
 }
 
 const DELETE_CONFIRMATION = "ELIMINAR";
@@ -25,25 +26,44 @@ const DELETE_CONFIRMATION = "ELIMINAR";
 export function DeleteAccountDialog({
   open,
   onOpenChange,
+  onDelete,
 }: DeleteAccountDialogProps) {
   const [confirmation, setConfirmation] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
-  const canDelete = confirmation === DELETE_CONFIRMATION;
+  const canDelete =
+    confirmation === DELETE_CONFIRMATION && currentPassword.length > 0;
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!canDelete) {
       return;
     }
 
-    // TODO: conectar con backend
-
-    setConfirmation("");
-    onOpenChange(false);
+    setDeleting(true);
+    setError(null);
+    try {
+      await onDelete(currentPassword);
+      setConfirmation("");
+      setCurrentPassword("");
+      onOpenChange(false);
+    } catch (deleteError) {
+      setError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "No fue posible eliminar la cuenta.",
+      );
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const handleOpenChange = (value: boolean) => {
     if (!value) {
       setConfirmation("");
+      setCurrentPassword("");
+      setError(null);
     }
 
     onOpenChange(value);
@@ -92,6 +112,23 @@ export function DeleteAccountDialog({
               autoComplete="off"
             />
           </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="delete-current-password">Contraseña actual</Label>
+            <Input
+              id="delete-current-password"
+              type="password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              autoComplete="current-password"
+            />
+          </div>
+
+          {error && (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
         <DialogFooter>
@@ -106,11 +143,11 @@ export function DeleteAccountDialog({
           <Button
             type="button"
             variant="destructive"
-            disabled={!canDelete}
+            disabled={!canDelete || deleting}
             onClick={handleDelete}
           >
             <Trash2 className="mr-2 size-4" />
-            Eliminar cuenta
+            {deleting ? "Eliminando..." : "Eliminar cuenta"}
           </Button>
         </DialogFooter>
       </DialogContent>

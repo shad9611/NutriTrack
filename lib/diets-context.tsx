@@ -283,6 +283,12 @@ export function DietsProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
+    if (user.role === "client") {
+      setDiets([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
 
     let cancelled = false;
     setLoading(true);
@@ -301,7 +307,7 @@ export function DietsProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user?.id, loadDiets]);
+  }, [authLoading, user, loadDiets]);
 
   const addDiet = async (data: DietInput): Promise<Diet> => {
     setError(null);

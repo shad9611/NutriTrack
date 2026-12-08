@@ -123,6 +123,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
+    if (user.role === "client") {
+      setProgress([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
 
     let cancelled = false;
     setLoading(true);
@@ -141,7 +147,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user?.id, loadProgress]);
+  }, [authLoading, user, loadProgress]);
 
   const addProgress = async (
     data: CreateProgressDto,

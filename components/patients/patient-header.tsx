@@ -55,14 +55,6 @@ export function PatientHeader({ patient }: PatientHeaderProps) {
     }
   };
 
-  const bmi =
-    patient.height && patient.weight
-      ? (
-          Number.parseFloat(patient.weight) /
-          Math.pow(Number.parseFloat(patient.height) / 100, 2)
-        ).toFixed(1)
-      : null;
-
   return (
     <>
       <div>

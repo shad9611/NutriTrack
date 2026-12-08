@@ -19,7 +19,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 
 import {
-  PatientNutritionConfig,
   NutritionConfigInput,
   usePatients,
 } from "@/lib/patients-context";
@@ -52,8 +51,6 @@ export default function PatientConfigurationPage() {
 
   const patient = patients.find((item) => item.id === patientId);
 
-  const [config, setConfig] = useState<PatientNutritionConfig | null>(null);
-
   const [form, setForm] = useState<ConfigurationForm>(DEFAULT_FORM);
 
   const [loading, setLoading] = useState(true);
@@ -71,8 +68,6 @@ export default function PatientConfigurationPage() {
         setError(null);
 
         const result = await getNutritionConfig(patientId);
-
-        setConfig(result);
 
         setForm({
           proteinPercentage: String(result.proteinPercentage),
@@ -136,16 +131,7 @@ export default function PatientConfigurationPage() {
         energyAdjustmentValue: Number(form.energyAdjustmentValue),
       };
 
-      console.log("PUT nutrition-config", {
-        patientId,
-        payload,
-      });
-
       const result = await updateNutritionConfig(patientId, payload);
-
-      console.log("PUT RESPONSE", result);
-
-      setConfig(result);
 
       setForm({
         proteinPercentage: String(result.proteinPercentage),

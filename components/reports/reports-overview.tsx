@@ -8,11 +8,9 @@ import { PatientProgressChart } from "./patient-progress-chart"
 import { MonthlyStatsChart } from "./monthly-stats-chart"
 import { Activity, TrendingUp, Users, Target } from "lucide-react"
 import { useProgress } from "@/lib/progress-context"
-import { usePatients } from "@/lib/patients-context"
 
 export function ReportsOverview() {
   const { progress, error } = useProgress()
-  const { patients } = usePatients()
 
   // Calculate summary stats
   const totalRecords = progress.length
