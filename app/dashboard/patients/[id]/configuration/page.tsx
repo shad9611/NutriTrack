@@ -138,14 +138,7 @@ export default function PatientConfigurationPage() {
         energyAdjustmentValue: Number(form.energyAdjustmentValue),
       };
 
-      console.log("PUT nutrition-config", {
-        patientId,
-        payload,
-      });
-
       const result = await updateNutritionConfig(patientId, payload);
-
-      console.log("PUT RESPONSE", result);
 
       setConfig(result);
 

@@ -72,10 +72,6 @@ export function RequirementsCalculation({
     Partial<Record<keyof typeof data, string>>
   >({});
   const results = useMemo(() => {
-    console.log({
-      data,
-      nutritionConfig,
-    });
     const age = Number(data.age) || 0;
     const height = Number(data.height) || 0;
     const weight = Number(data.weight) || 0;

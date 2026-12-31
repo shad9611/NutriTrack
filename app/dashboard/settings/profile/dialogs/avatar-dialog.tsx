@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { Camera, ImagePlus, Trash2 } from "lucide-react";
 
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+import { toast } from "@/hooks/use-toast";
 import {
   Dialog,
   DialogContent,
@@ -22,11 +25,23 @@ export function AvatarDialog({
   open,
   onOpenChange,
 }: AvatarDialogProps) {
+  const { updateUser } = useAuth();
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) {
-      setPreview(null);
+      setSelectedFile(null);
+      setError("");
+      setPreview((current) => {
+        if (current) {
+          URL.revokeObjectURL(current);
+        }
+
+        return null;
+      });
     }
   }, [open]);
 
@@ -40,12 +55,17 @@ export function AvatarDialog({
     }
 
     if (!file.type.startsWith("image/")) {
+      setError("Selecciona un archivo de imagen válido (JPG, PNG o WebP).");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
+      setError("La imagen no debe superar los 5 MB.");
       return;
     }
+
+    setError("");
+    setSelectedFile(file);
 
     const url = URL.createObjectURL(file);
 
@@ -59,12 +79,51 @@ export function AvatarDialog({
   };
 
   const handleRemove = () => {
-    setPreview(null);
+    setSelectedFile(null);
+    setError("");
+    setPreview((current) => {
+      if (current) {
+        URL.revokeObjectURL(current);
+      }
+
+      return null;
+    });
   };
 
-  const handleSave = () => {
-    // TODO: conectar con almacenamiento/backend
-    onOpenChange(false);
+  const handleSave = async () => {
+    if (!selectedFile) {
+      return;
+    }
+
+    setError("");
+    setSaving(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("avatar", selectedFile);
+
+      const updated = await api.post<{ avatarUrl: string | null }>(
+        "/users/me/avatar",
+        formData,
+      );
+
+      updateUser({ avatarUrl: updated.avatarUrl });
+
+      toast({
+        title: "Foto actualizada",
+        description: "Tu foto de perfil se actualizó correctamente.",
+      });
+
+      onOpenChange(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No fue posible actualizar la foto de perfil.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -120,6 +179,12 @@ export function AvatarDialog({
             )}
           </div>
 
+          {error && (
+            <p role="alert" className="text-center text-sm text-destructive">
+              {error}
+            </p>
+          )}
+
           <p className="text-center text-xs text-muted-foreground">
             JPG, PNG o WebP. Tamaño máximo de 5 MB.
           </p>
@@ -129,6 +194,7 @@ export function AvatarDialog({
           <Button
             type="button"
             variant="outline"
+            disabled={saving}
             onClick={() => onOpenChange(false)}
           >
             Cancelar
@@ -136,10 +202,10 @@ export function AvatarDialog({
 
           <Button
             type="button"
-            disabled={!preview}
+            disabled={!selectedFile || saving}
             onClick={handleSave}
           >
-            Guardar foto
+            {saving ? "Guardando…" : "Guardar foto"}
           </Button>
         </DialogFooter>
       </DialogContent>

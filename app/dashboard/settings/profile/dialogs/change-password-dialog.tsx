@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Eye, EyeOff, KeyRound } from "lucide-react";
 
+import { api } from "@/lib/api";
+import { toast } from "@/hooks/use-toast";
 import {
   Dialog,
   DialogContent,
@@ -31,27 +33,67 @@ export function ChangePasswordDialog({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const passwordsMatch =
     newPassword.length > 0 &&
     newPassword === confirmation;
 
-  const handleSave = () => {
+  const resetForm = () => {
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmation("");
+    setError("");
+  };
+
+  const handleOpenChange = (value: boolean) => {
+    if (!value) {
+      resetForm();
+    }
+
+    onOpenChange(value);
+  };
+
+  const handleSave = async () => {
     if (!currentPassword || !newPassword || !passwordsMatch) {
       return;
     }
 
-    // TODO: conectar con PATCH /auth/password
+    if (newPassword.length < 6) {
+      setError("La nueva contraseña debe tener al menos 6 caracteres.");
+      return;
+    }
 
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmation("");
+    setError("");
+    setSaving(true);
 
-    onOpenChange(false);
+    try {
+      await api.patch<{ message: string }>("/users/me/password", {
+        currentPassword,
+        newPassword,
+      });
+
+      toast({
+        title: "Contraseña actualizada",
+        description: "Tu contraseña se actualizó correctamente.",
+      });
+
+      resetForm();
+      onOpenChange(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No fue posible actualizar la contraseña.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -105,6 +147,12 @@ export function ChangePasswordDialog({
             </ul>
           </div>
 
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+
           {confirmation.length > 0 && !passwordsMatch && (
             <p className="text-sm text-destructive">
               Las contraseñas no coinciden.
@@ -116,7 +164,8 @@ export function ChangePasswordDialog({
           <Button
             type="button"
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            disabled={saving}
+            onClick={() => handleOpenChange(false)}
           >
             Cancelar
           </Button>
@@ -124,13 +173,14 @@ export function ChangePasswordDialog({
           <Button
             type="button"
             disabled={
+              saving ||
               !currentPassword ||
               !newPassword ||
               !passwordsMatch
             }
             onClick={handleSave}
           >
-            Cambiar contraseña
+            {saving ? "Guardando…" : "Cambiar contraseña"}
           </Button>
         </DialogFooter>
       </DialogContent>

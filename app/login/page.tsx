@@ -12,8 +12,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-type UserType = "nutritionist" | "client";
-
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
@@ -23,7 +21,6 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [userType, setUserType] = useState<UserType>("nutritionist");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,41 +143,6 @@ export default function LoginPage() {
                   </p>
                 </div>
 
-                {/* User type */}
-                <div className="mb-7 space-y-2">
-                  <Label>Ingresar como</Label>
-
-                  <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted p-1">
-                    <button
-                      type="button"
-                      onClick={() => setUserType("nutritionist")}
-                      disabled={loading}
-                      className={`flex h-10 items-center justify-center rounded-md text-sm font-medium transition-all ${
-                        userType === "nutritionist"
-                          ? "bg-background text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <HeartPulse className="mr-2 h-4 w-4" />
-                      Nutriólogo
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setUserType("client")}
-                      disabled={loading}
-                      className={`flex h-10 items-center justify-center rounded-md text-sm font-medium transition-all ${
-                        userType === "client"
-                          ? "bg-background text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <Users className="mr-2 h-4 w-4" />
-                      Cliente
-                    </button>
-                  </div>
-                </div>
-
                 {/* Error */}
                 {error && (
                   <div
@@ -199,8 +161,9 @@ export default function LoginPage() {
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="tu@email.com"
+                    placeholder="tu@email.com…"
                     autoComplete="email"
+                    spellCheck={false}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={loading}
@@ -246,12 +209,12 @@ export default function LoginPage() {
                           : "Mostrar contraseña"
                       }
                       aria-pressed={showPassword}
-                      className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+                      className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -263,7 +226,7 @@ export default function LoginPage() {
                   className="mt-7 h-11 w-full"
                   disabled={loading}
                 >
-                  {loading ? "Iniciando sesión..." : "Iniciar sesión"}
+                  {loading ? "Iniciando sesión…" : "Iniciar sesión"}
                 </Button>
 
                 {/* Register */}

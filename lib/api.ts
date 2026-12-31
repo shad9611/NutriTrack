@@ -21,7 +21,12 @@ async function request<T>(
 
   const headers = new Headers(options?.headers);
 
-  headers.set("Content-Type", "application/json");
+  const isFormData =
+    typeof FormData !== "undefined" && options?.body instanceof FormData;
+
+  if (!isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
 
   if (accessToken) {
     headers.set("Authorization", `Bearer ${accessToken}`);
@@ -69,10 +74,18 @@ export const api = {
   },
 
   post<T>(path: string, body?: unknown, options?: RequestInit): Promise<T> {
+    const isFormData =
+      typeof FormData !== "undefined" && body instanceof FormData;
+
     return request<T>(path, {
       ...options,
       method: "POST",
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body:
+        body === undefined
+          ? undefined
+          : isFormData
+            ? body
+            : JSON.stringify(body),
     });
   },
 
@@ -92,10 +105,15 @@ export const api = {
     });
   },
 
-  delete<T>(path: string, options?: RequestInit): Promise<T> {
+  delete<T>(
+    path: string,
+    body?: unknown,
+    options?: RequestInit,
+  ): Promise<T> {
     return request<T>(path, {
       ...options,
       method: "DELETE",
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   },
 };

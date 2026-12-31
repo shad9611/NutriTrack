@@ -13,7 +13,9 @@ import {
   UserRound,
 } from "lucide-react";
 
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,10 +26,16 @@ import { ChangePasswordDialog } from "./dialogs/change-password-dialog";
 import { DeleteAccountDialog } from "./dialogs/delete-account-dialog";
 
 export function ProfileSettings() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
 
   const [name, setName] = useState(user?.name ?? "");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [professionalLicense, setProfessionalLicense] = useState(
+    user?.professionalLicense ?? "",
+  );
+  const [specialty, setSpecialty] = useState(user?.specialty ?? "");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingProfessional, setSavingProfessional] = useState(false);
 
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
@@ -35,12 +43,82 @@ export function ProfileSettings() {
 
   const isNutritionist = user?.role === "nutritionist";
 
-  const handleSavePersonalInformation = () => {
-    // TODO: conectar con PATCH /users/me
-    console.log({
-      name,
-      phone,
-    });
+  const handleSavePersonalInformation = async () => {
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      toast({
+        title: "Nombre requerido",
+        description: "El nombre completo no puede estar vacío.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSavingProfile(true);
+
+    try {
+      const updated = await api.patch<{
+        name: string;
+        phone?: string | null;
+      }>("/users/me", {
+        name: trimmedName,
+        phone: phone.trim() || null,
+      });
+
+      updateUser({ name: updated.name, phone: updated.phone ?? null });
+
+      toast({
+        title: "Perfil actualizado",
+        description: "Tus datos personales se guardaron correctamente.",
+      });
+    } catch (err) {
+      toast({
+        title: "No fue posible actualizar tu perfil",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Ocurrió un error inesperado.",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleSaveProfessionalInformation = async () => {
+    setSavingProfessional(true);
+
+    try {
+      const updated = await api.patch<{
+        professionalLicense?: string | null;
+        specialty?: string | null;
+      }>("/users/me", {
+        professionalLicense: professionalLicense.trim() || null,
+        specialty: specialty.trim() || null,
+      });
+
+      updateUser({
+        professionalLicense: updated.professionalLicense ?? null,
+        specialty: updated.specialty ?? null,
+      });
+
+      toast({
+        title: "Información actualizada",
+        description: "Tu información profesional se guardó correctamente.",
+      });
+    } catch (err) {
+      toast({
+        title: "No fue posible actualizar tu información",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Ocurrió un error inesperado.",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingProfessional(false);
+    }
   };
 
   return (
@@ -62,7 +140,17 @@ export function ProfileSettings() {
               {/* Avatar */}
               <div className="relative mx-auto sm:mx-0">
                 <div className="flex size-28 items-center justify-center overflow-hidden rounded-full border-4 border-background bg-primary/10 text-primary shadow-sm">
-                  <UserRound className="size-14" />
+                  {user?.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.name}
+                      width={112}
+                      height={112}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <UserRound className="size-14" aria-hidden="true" />
+                  )}
                 </div>
 
                 <button
@@ -184,8 +272,12 @@ export function ProfileSettings() {
 
 
             <div className="flex justify-end">
-              <Button type="button" onClick={handleSavePersonalInformation}>
-                Guardar cambios
+              <Button
+                type="button"
+                disabled={savingProfile}
+                onClick={handleSavePersonalInformation}
+              >
+                {savingProfile ? "Guardando…" : "Guardar cambios"}
               </Button>
             </div>
           </CardContent>
@@ -212,7 +304,11 @@ export function ProfileSettings() {
 
                   <Input
                     id="license"
-                    defaultValue={user?.professionalLicense ?? ""}
+                    value={professionalLicense}
+                    onChange={(event) =>
+                      setProfessionalLicense(event.target.value)
+                    }
+                    disabled={savingProfessional}
                     placeholder="Número de cédula profesional"
                   />
                 </div>
@@ -222,14 +318,21 @@ export function ProfileSettings() {
 
                   <Input
                     id="specialty"
+                    value={specialty}
+                    onChange={(event) => setSpecialty(event.target.value)}
+                    disabled={savingProfessional}
                     placeholder="Ej. Nutrición clínica"
                   />
                 </div>
               </div>
 
               <div className="mt-6 flex justify-end">
-                <Button type="button">
-                  Guardar información
+                <Button
+                  type="button"
+                  disabled={savingProfessional}
+                  onClick={handleSaveProfessionalInformation}
+                >
+                  {savingProfessional ? "Guardando…" : "Guardar información"}
                 </Button>
               </div>
             </CardContent>

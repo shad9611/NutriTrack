@@ -20,8 +20,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
 
-type UserType = "nutritionist" | "client";
-
 export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
@@ -30,23 +28,12 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [professionalLicense, setProfessionalLicense] = useState("");
-
-  const [userType, setUserType] = useState<UserType>("nutritionist");
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const handleUserTypeChange = (type: UserType) => {
-    setUserType(type);
-
-    if (type === "client") {
-      setProfessionalLicense("");
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,23 +50,10 @@ export default function RegisterPage() {
       return;
     }
 
-    if (userType === "nutritionist" && !professionalLicense.trim()) {
-      setError(
-        "La cédula profesional es obligatoria para registrarse como nutriólogo",
-      );
-      return;
-    }
-
     setLoading(true);
 
     try {
-      await register(
-        email,
-        password,
-        name,
-        userType,
-        userType === "nutritionist" ? professionalLicense.trim() : undefined,
-      );
+      await register(email, password, name);
 
       toast({
         title: "Cuenta creada",
@@ -134,39 +108,6 @@ export default function RegisterPage() {
                   </div>
                 )}
 
-                {/* USER TYPE */}
-                <div className="mb-6 space-y-2">
-                  <Label>Tipo de cuenta</Label>
-
-                  <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted p-1">
-                    <button
-                      type="button"
-                      onClick={() => handleUserTypeChange("nutritionist")}
-                      disabled={loading}
-                      className={`flex h-10 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all ${userType === "nutritionist"
-                          ? "bg-background text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      <HeartPulse className="h-4 w-4" />
-                      Nutriólogo
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleUserTypeChange("client")}
-                      disabled={loading}
-                      className={`flex h-10 items-center justify-center gap-2 rounded-md text-sm font-medium transition-all ${userType === "client"
-                          ? "bg-background text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      <Users className="h-4 w-4" />
-                      Cliente
-                    </button>
-                  </div>
-                </div>
-
                 {/* NAME */}
                 <div className="mb-5 space-y-2">
                   <Label htmlFor="name">Nombre completo</Label>
@@ -175,7 +116,7 @@ export default function RegisterPage() {
                     id="name"
                     name="name"
                     type="text"
-                    placeholder="Juan Pérez"
+                    placeholder="Juan Pérez…"
                     autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -193,8 +134,9 @@ export default function RegisterPage() {
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="tu@email.com"
+                    placeholder="tu@email.com…"
                     autoComplete="email"
+                    spellCheck={false}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={loading}
@@ -203,31 +145,10 @@ export default function RegisterPage() {
                   />
                 </div>
 
-                {/* PROFESSIONAL LICENSE */}
-                {userType === "nutritionist" && (
-                  <div className="mb-5 space-y-2">
-                    <Label htmlFor="professionalLicense">
-                      Cédula profesional
-                    </Label>
-
-                    <Input
-                      id="professionalLicense"
-                      name="professionalLicense"
-                      type="text"
-                      placeholder="Ej. 12345678"
-                      value={professionalLicense}
-                      onChange={(e) => setProfessionalLicense(e.target.value)}
-                      disabled={loading}
-                      required
-                      className="h-11"
-                    />
-
-                    <p className="text-xs text-muted-foreground">
-                      Necesaria para validar tu registro como profesional de la
-                      nutrición.
-                    </p>
-                  </div>
-                )}
+                <p className="mb-5 text-xs text-muted-foreground">
+                  Las cuentas creadas desde el registro público se asignan con
+                  rol de cliente.
+                </p>
 
                 {/* PASSWORD */}
                 <div className="mb-5 space-y-2">
@@ -256,12 +177,13 @@ export default function RegisterPage() {
                           ? "Ocultar contraseña"
                           : "Mostrar contraseña"
                       }
-                      className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+                      aria-pressed={showPassword}
+                      className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -294,12 +216,13 @@ export default function RegisterPage() {
                           ? "Ocultar confirmación"
                           : "Mostrar confirmación"
                       }
-                      className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+                      aria-pressed={showConfirmPassword}
+                      className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {showConfirmPassword ? (
-                        <EyeOff className="h-4 w-4" />
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -310,7 +233,7 @@ export default function RegisterPage() {
                   className="mt-7 h-11 w-full"
                   disabled={loading}
                 >
-                  {loading ? "Creando cuenta..." : "Crear cuenta"}
+                  {loading ? "Creando cuenta…" : "Crear cuenta"}
                 </Button>
 
                 <p className="mt-6 text-center text-sm text-muted-foreground">

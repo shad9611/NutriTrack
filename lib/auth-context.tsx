@@ -21,8 +21,10 @@ interface User {
   role: UserRole;
   professionalLicense?: string | null;
   professionalLicenseStatus?: "pending" | "verified" | "rejected" | null;
+  phone?: string | null;
+  specialty?: string | null;
   status?: boolean;
-  avatarKey: string | null
+  avatarUrl?: string | null;
 }
 
 interface AuthResponse {
@@ -40,11 +42,11 @@ interface AuthContextType {
     email: string,
     password: string,
     name: string,
-    userType: "nutritionist" | "client",
-    professionalLicense?: string,
   ) => Promise<void>;
 
   logout: () => void;
+
+  updateUser: (partial: Partial<User>) => void;
 
   requestPasswordReset: (email: string) => Promise<string>;
 
@@ -63,7 +65,7 @@ const DEMO_USER: User = {
   professionalLicense: "123456",
   professionalLicenseStatus: "verified",
   status: true,
-  avatarKey: 'https://lh3.googleusercontent.com/a/ACg8ocITXBeD4JMc_q2gIQ5JF9lyq2VNLs06WQo6LhLk_55yhxknQ2g=s192-c-mo'
+  avatarUrl: 'https://lh3.googleusercontent.com/a/ACg8ocITXBeD4JMc_q2gIQ5JF9lyq2VNLs06WQo6LhLk_55yhxknQ2g=s192-c-mo'
 };
 
 const DEMO_ACCESS_TOKEN = "demo-access-token";
@@ -186,12 +188,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: string,
     password: string,
     name: string,
-    userType: "nutritionist" | "client",
-    professionalLicense?: string,
   ): Promise<void> => {
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedName = name.trim();
-    const normalizedLicense = professionalLicense?.trim();
 
     if (!normalizedName) {
       throw new Error("El nombre completo es obligatorio");
@@ -207,28 +206,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
     }
 
-    if (userType === "nutritionist" && !normalizedLicense) {
-      throw new Error(
-        "La cédula profesional es obligatoria para registrarse como nutriólogo",
-      );
-    }
-
-    if (userType === "client" && normalizedLicense) {
-      throw new Error(
-        "Los clientes no deben registrar una cédula profesional",
-      );
-    }
-
     const authData = await api.post<AuthResponse>("/auth/register", {
       name: normalizedName,
       email: normalizedEmail,
       password,
-      role: userType,
-      ...(userType === "nutritionist"
-        ? {
-          professionalLicense: normalizedLicense,
-        }
-        : {}),
     });
 
     if (!authData?.accessToken || !authData?.user) {
@@ -248,6 +229,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    */
   const logout = () => {
     clearSession();
+  };
+
+  /*
+   * ACTUALIZAR USUARIO EN SESIÓN
+   */
+  const updateUser = (partial: Partial<User>) => {
+    setUser((current) => {
+      if (!current) {
+        return current;
+      }
+
+      const nextUser = { ...current, ...partial };
+      localStorage.setItem("user", JSON.stringify(nextUser));
+      return nextUser;
+    });
   };
 
   /*
@@ -306,6 +302,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
+        updateUser,
         requestPasswordReset,
         resetPassword,
       }}
