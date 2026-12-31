@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   Activity,
   AlertCircle,
@@ -17,10 +17,15 @@ import {
   Leaf,
   Plus,
   Search,
+  Trash2,
   Utensils,
   X,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -47,6 +52,7 @@ interface DietDialogProps {
 }
 
 interface MealDraft extends DietMeal {
+  localKey: string
   expanded: boolean
   items: FoodItemDraft[]
   legacyFoods?: string
@@ -118,7 +124,7 @@ interface DietEditorResponse {
 
 const MEAL_LIMIT = 6
 
-const INITIAL_MEALS: MealDraft[] = [
+const INITIAL_MEALS: Omit<MealDraft, "localKey">[] = [
   { time: "08:00", name: "Desayuno", foods: "", calories: "", notes: "", expanded: true, items: [] },
   { time: "11:00", name: "Colación matutina", foods: "", calories: "", notes: "", expanded: true, items: [] },
   { time: "13:00", name: "Comida", foods: "", calories: "", notes: "", expanded: true, items: [] },
@@ -126,13 +132,13 @@ const INITIAL_MEALS: MealDraft[] = [
   { time: "20:00", name: "Cena", foods: "", calories: "", notes: "", expanded: true, items: [] },
 ]
 
-function makeMeal(name = ""): MealDraft {
-  return { time: "", name, foods: "", calories: "", notes: "", expanded: true, items: [] }
+function makeMeal(localKey: string, name = ""): MealDraft {
+  return { localKey, time: "", name, foods: "", calories: "", notes: "", expanded: true, items: [] }
 }
 
 function getInitialMeals(meals: DietMeal[]): MealDraft[] {
-  if (!meals.length) return INITIAL_MEALS.map((meal) => ({ ...meal }))
-  return meals.map((meal) => ({ ...meal, expanded: true, items: [] }))
+  if (!meals.length) return INITIAL_MEALS.map((meal, index) => ({ ...meal, localKey: `initial-${index}` }))
+  return meals.map((meal, index) => ({ ...meal, localKey: `loaded-${meal.id ?? index}`, expanded: true, items: [] }))
 }
 
 export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps) {
@@ -167,6 +173,8 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
   const [editorLoading, setEditorLoading] = useState(false)
   const [editorError, setEditorError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const nextMealKey = useRef(0)
+  const [removingMeal, setRemovingMeal] = useState<string | null>(null)
 
   const patientName = patients.find(
     (patient) => String(patient.id) === formData.patientId,
@@ -251,6 +259,7 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
         if (cancelled) return
         setMeals(
           editor.meals.map((meal) => ({
+            localKey: `saved-${meal.id}`,
             id: String(meal.id),
             time: meal.mealTime,
             name: meal.name,
@@ -386,7 +395,8 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
 
   const addMeal = () => {
     if (meals.length >= MEAL_LIMIT) return
-    setMeals((current) => [...current, makeMeal(`Comida ${current.length + 1}`)])
+    const localKey = `new-${nextMealKey.current++}`
+    setMeals((current) => [...current, makeMeal(localKey, `Comida ${current.length + 1}`)])
   }
 
   const moveMeal = (index: number, direction: -1 | 1) => {
@@ -823,7 +833,7 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                     </div>
 
                     {meals.map((meal, index) => (
-                      <Card key={meal.id ?? `meal-${index}`} className="overflow-hidden">
+                      <Card key={meal.localKey} className="overflow-hidden">
                         <div className="flex items-center gap-3 bg-muted/30 px-4 py-3">
                           <Utensils className="size-4 shrink-0 text-primary" />
                           <Input
@@ -871,6 +881,17 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
                               variant="ghost"
                               size="icon"
                               className="size-8"
+                              aria-label={`Eliminar ${meal.name || `comida ${index + 1}`}`}
+                              onClick={() => setRemovingMeal(meal.localKey)}
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-8"
+                              aria-expanded={meal.expanded}
                               onClick={() => updateMeal(index, { expanded: !meal.expanded })}
                               aria-label={meal.expanded ? "Contraer comida" : "Expandir comida"}
                             >
@@ -1183,6 +1204,24 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
           </Tabs>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={removingMeal !== null} onOpenChange={(isOpen) => { if (!isOpen) setRemovingMeal(null) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar esta comida?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Se quitará la comida y sus alimentos del plan al guardar los cambios.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => {
+              setMeals((current) => current.filter((meal) => meal.localKey !== removingMeal))
+              setRemovingMeal(null)
+            }}>Eliminar comida</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog
         open={foodMealIndex !== null}
