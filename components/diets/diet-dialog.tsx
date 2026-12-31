@@ -105,6 +105,7 @@ interface DietEditorResponse {
     name: string
     mealTime: string
     foods: string
+    legacyFoods?: string | null
     calories: number
     notes: string | null
     items: {
@@ -292,7 +293,7 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
             calories: String(meal.calories),
             notes: meal.notes ?? "",
             expanded: true,
-            legacyFoods: meal.items.length ? undefined : meal.foods || undefined,
+            legacyFoods: meal.legacyFoods || (meal.items.length ? undefined : meal.foods || undefined),
             items: meal.items.map((item) => ({
               foodVariantId: item.foodVariantId,
               foodName: item.foodName,
