@@ -36,6 +36,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
 import { api } from "@/lib/api"
+import { calculateNutritionPreview, type CatalogNutrient, type NutritionPreview, type PreviewNutrient } from "@/lib/diet-nutrition-preview"
 import type {
   Diet,
   DietMeal,
@@ -69,6 +70,7 @@ interface FoodItemDraft {
   foodPortionId?: number
   exchangeItemId?: number
   nutritionSourceId?: number
+  nutrients?: CatalogNutrient[]
 }
 
 interface FoodGroupCatalogItem {
@@ -89,11 +91,7 @@ interface FoodVariantCatalogItem {
   id: number
   name: string
   preparation: string | null
-  nutrients?: {
-    sourceId: number
-    sourceCode?: string
-    sourceName?: string
-  }[]
+  nutrients?: CatalogNutrient[]
 }
 
 interface FoodDetails extends FoodCatalogItem {
@@ -194,6 +192,11 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
   const nextMealKey = useRef(0)
   const [removingMeal, setRemovingMeal] = useState<string | null>(null)
 
+  const preview = useMemo(() => calculateNutritionPreview(
+    meals.flatMap((meal) => meal.items),
+    meals.some((meal) => Boolean(meal.legacyFoods)),
+  ), [meals])
+
   const patientName = patients.find(
     (patient) => String(patient.id) === formData.patientId,
   )?.name
@@ -205,18 +208,21 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
     return [
       {
         label: "Proteínas",
+        code: "protein_g" as const,
         percentage: nutritionConfig.proteinPercentage,
         grams: (calories * nutritionConfig.proteinPercentage) / 400,
         color: "bg-violet-500",
       },
       {
         label: "Carbohidratos",
+        code: "carbohydrate_g" as const,
         percentage: nutritionConfig.carbohydratePercentage,
         grams: (calories * nutritionConfig.carbohydratePercentage) / 400,
         color: "bg-emerald-500",
       },
       {
         label: "Lípidos",
+        code: "fat_g" as const,
         percentage: nutritionConfig.fatPercentage,
         grams: (calories * nutritionConfig.fatPercentage) / 900,
         color: "bg-orange-500",
@@ -478,12 +484,12 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                   groupName,
                   quantity: String(quantity),
                   unit: "g",
+                  nutrients: variant.nutrients,
                   ...(selectedNutritionSourceId
                     ? { nutritionSourceId: Number(selectedNutritionSourceId) }
                     : {}),
                 },
               ],
-              legacyFoods: undefined,
             }
           : meal,
       ),
@@ -1090,6 +1096,7 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                     mealCount={completeMeals.length}
                     macroTargets={macroTargets}
                     configLoading={configLoading}
+                    preview={preview}
                   />
                 </div>
               </TabsContent>
@@ -1113,7 +1120,9 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                         </div>
                         <div className="rounded-lg border p-4">
                           <p className="text-sm text-muted-foreground">Aporte calculado</p>
-                          <p className="mt-1 text-2xl font-semibold text-muted-foreground">Pendiente</p>
+                          <p className="mt-1 text-2xl font-semibold tabular-nums">
+                            {preview.energy_kcal === null ? "Pendiente" : `${formatPreview(preview.energy_kcal)} kcal`}
+                          </p>
                         </div>
                       </div>
                       <div className="overflow-hidden rounded-lg border">
@@ -1126,23 +1135,23 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                           <div key={macro.label} className="grid grid-cols-[1fr_1fr_1fr] gap-2 border-t px-3 py-3 text-sm sm:px-4">
                             <span>{macro.label}</span>
                             <span className="tabular-nums">{macro.grams.toFixed(0)} g</span>
-                            <span className="text-muted-foreground">Pendiente</span>
+                            <span className="text-muted-foreground">{preview[macro.code] === null ? "Pendiente" : `${formatPreview(preview[macro.code]!)} g`}</span>
                           </div>
                         )) : (
                           <p className="px-4 py-4 text-sm text-muted-foreground">
                             La distribución objetivo se mostrará cuando haya configuración nutricional disponible.
                           </p>
                         )}
-                        {["Fibra", "Agua", "Azúcares"].map((nutrient) => (
+                        {otherNutrients.map(({ label: nutrient, code, unit }) => (
                           <div key={nutrient} className="grid grid-cols-[1fr_1fr_1fr] gap-2 border-t px-3 py-3 text-sm text-muted-foreground sm:px-4">
-                            <span>{nutrient}</span><span>—</span><span>Pendiente</span>
+                            <span>{nutrient}</span><span>—</span><span>{preview[code] === null ? "Pendiente" : `${formatPreview(preview[code]!)} ${unit}`}</span>
                           </div>
                         ))}
                       </div>
                       <div className="flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
                         <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-600" />
                         <p>
-                          El cálculo nutricional se valida al guardar con la composición registrada en el catálogo.
+                          La vista previa usa la composición disponible del catálogo. El servidor valida el cálculo al guardar.
                         </p>
                       </div>
                     </CardContent>
@@ -1483,16 +1492,26 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
   )
 }
 
+const numberFormat = new Intl.NumberFormat("es", { maximumFractionDigits: 2 })
+const formatPreview = (value: number) => numberFormat.format(value)
+const otherNutrients = [
+  { label: "Fibra", code: "fiber_g", unit: "g" },
+  { label: "Agua", code: "water_ml", unit: "ml" },
+  { label: "Azúcares", code: "sugars_g", unit: "g" },
+] as const
+
 interface NutritionSummaryProps {
   calories: string
   mealCount: number
   macroTargets: {
     label: string
+    code: PreviewNutrient
     percentage: number
     grams: number
     color: string
   }[] | null
   configLoading: boolean
+  preview: NutritionPreview
 }
 
 function NutritionSummary({
@@ -1500,6 +1519,7 @@ function NutritionSummary({
   mealCount,
   macroTargets,
   configLoading,
+  preview,
 }: NutritionSummaryProps) {
   return (
     <Card className="h-fit xl:sticky xl:top-0">
@@ -1520,8 +1540,10 @@ function NutritionSummary({
           </p>
           <div className="mt-3 flex items-center justify-center rounded-lg bg-muted/30 py-5">
             <p className="text-center text-sm text-muted-foreground">
-              <span className="block text-xl font-semibold text-foreground">Pendiente</span>
-              Se calculará con los alimentos del catálogo
+              <span className="block text-xl font-semibold text-foreground">
+                {preview.energy_kcal === null ? "Pendiente" : `${formatPreview(preview.energy_kcal)} kcal`}
+              </span>
+              Vista previa del catálogo
             </p>
           </div>
         </div>
@@ -1545,7 +1567,12 @@ function NutritionSummary({
                   <div className="h-2 overflow-hidden rounded-full bg-muted">
                     <div className={`h-full rounded-full ${macro.color}`} style={{ width: `${macro.percentage}%` }} />
                   </div>
-                  <p className="text-right text-xs text-muted-foreground">Aporte real: pendiente</p>
+                  <p className="text-right text-xs text-muted-foreground">
+                    {(() => {
+                      const value = preview[macro.code]
+                      return value === null ? "Aporte: pendiente" : `Aporte: ${formatPreview(value)} g`
+                    })()}
+                  </p>
                 </div>
               ))}
             </div>
@@ -1559,10 +1586,10 @@ function NutritionSummary({
         <div className="border-t pt-4">
           <h3 className="mb-2 text-sm font-semibold">Otros nutrientes</h3>
           <div className="space-y-2 text-sm">
-            {["Fibra", "Agua", "Azúcares"].map((nutrient) => (
-              <div key={nutrient} className="flex justify-between text-muted-foreground">
-                <span>{nutrient}</span>
-                <span>Pendiente</span>
+            {otherNutrients.map(({ label, code, unit }) => (
+              <div key={code} className="flex justify-between text-muted-foreground">
+                <span>{label}</span>
+                <span>{preview[code] === null ? "Pendiente" : `${formatPreview(preview[code]!)} ${unit}`}</span>
               </div>
             ))}
           </div>
@@ -1571,7 +1598,7 @@ function NutritionSummary({
         <div className="flex gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <p>
-            {mealCount} comidas configuradas. Los nutrientes aparecerán cuando el backend calcule los productos seleccionados.
+            {mealCount} comidas configuradas. Los valores pendientes requieren composición completa para todos los alimentos.
           </p>
         </div>
       </CardContent>
