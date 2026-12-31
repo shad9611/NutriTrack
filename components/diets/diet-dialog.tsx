@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import dynamic from "next/dynamic"
 import {
   Activity,
   AlertCircle,
@@ -141,7 +142,22 @@ function getInitialMeals(meals: DietMeal[]): MealDraft[] {
   return meals.map((meal, index) => ({ ...meal, localKey: `loaded-${meal.id ?? index}`, expanded: true, items: [] }))
 }
 
-export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps) {
+const LegacyDietDialog = dynamic(
+  () => import("./diet-legacy-dialog").then((module) => module.LegacyDietDialog),
+)
+
+export function DietDialog(props: DietDialogProps) {
+  const [legacy, setLegacy] = useState(false)
+  const handleOpenChange = (open: boolean) => {
+    if (!open) setLegacy(false)
+    props.onOpenChange(open)
+  }
+  return legacy
+    ? <LegacyDietDialog {...props} onOpenChange={handleOpenChange} />
+    : <StructuredDietDialog {...props} onOpenChange={handleOpenChange} onUseLegacy={() => setLegacy(true)} />
+}
+
+function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: DietDialogProps & { onUseLegacy: () => void }) {
   const { patients, getNutritionConfig } = usePatients()
   const { saveDietPlan } = useDiets()
   const { toast } = useToast()
@@ -166,6 +182,8 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
   const [foodResults, setFoodResults] = useState<FoodCatalogItem[]>([])
   const [foodLoading, setFoodLoading] = useState(false)
   const [foodError, setFoodError] = useState<string | null>(null)
+  const [catalogError, setCatalogError] = useState<string | null>(null)
+  const [confirmLegacy, setConfirmLegacy] = useState(false)
   const [selectedFood, setSelectedFood] = useState<FoodDetails | null>(null)
   const [selectedVariantId, setSelectedVariantId] = useState("")
   const [selectedNutritionSourceId, setSelectedNutritionSourceId] = useState("")
@@ -229,6 +247,7 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
   useEffect(() => {
     if (!open) return
     let cancelled = false
+    setCatalogError(null)
     void api
       .get<FoodGroupCatalogItem[]>("/food-groups")
       .then((groups) => {
@@ -236,7 +255,7 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setFoodError(
+          setCatalogError(
             error instanceof Error
               ? error.message
               : "No fue posible cargar los grupos de alimentos.",
@@ -635,6 +654,15 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
               </div>
             </div>
           </DialogHeader>
+
+          {catalogError && (
+            <div role="alert" className="shrink-0 border-b bg-muted/40 px-5 py-3 text-sm sm:px-7">
+              <p>No se pudo cargar el catálogo. Puedes usar el editor de texto para planes anteriores.</p>
+              <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => setConfirmLegacy(true)}>
+                Usar editor de texto
+              </Button>
+            </div>
+          )}
 
           <Tabs
             value={step}
@@ -1204,6 +1232,23 @@ export function DietDialog({ open, onOpenChange, editingDiet }: DietDialogProps)
           </Tabs>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={confirmLegacy} onOpenChange={setConfirmLegacy}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Cambiar al editor de texto?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Los cambios sin guardar de este editor se perderán.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setConfirmLegacy(false); onUseLegacy() }}>
+              Cambiar editor
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={removingMeal !== null} onOpenChange={(isOpen) => { if (!isOpen) setRemovingMeal(null) }}>
         <AlertDialogContent>
