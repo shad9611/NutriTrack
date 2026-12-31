@@ -9,6 +9,7 @@ import { generateDietPDF } from "@/lib/pdf-generator"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { DietStatusBadge } from "./diet-status-badge"
 import { ArrowLeft, Calendar, User, Target, FileText, Download, Trash2 } from "lucide-react"
 import {
   AlertDialog,
@@ -81,9 +82,7 @@ export function DietPlanView({ diet }: DietPlanViewProps) {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <h1 className="text-3xl font-bold">{diet.name}</h1>
-                <Badge variant={diet.status === "active" ? "default" : "secondary"}>
-                  {diet.status === "active" ? "Activo" : "Completado"}
-                </Badge>
+                <DietStatusBadge status={diet.status} />
               </div>
               <p className="text-muted-foreground">Plan nutricional personalizado</p>
             </div>
