@@ -118,6 +118,7 @@ interface DietEditorResponse {
       exchangeItemId: number | null
       foodGroups: { id: number; name: string }[]
       nutrients: { sourceId: number }[]
+      composition?: CatalogNutrient[]
     }[]
   }[]
 }
@@ -296,6 +297,7 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
             legacyFoods: meal.legacyFoods || (meal.items.length ? undefined : meal.foods || undefined),
             items: meal.items.map((item) => ({
               foodVariantId: item.foodVariantId,
+              nutrients: item.composition,
               foodName: item.foodName,
               variantName: item.foodVariantName,
               groupName: item.foodGroups.map((group) => group.name).join(", "),
