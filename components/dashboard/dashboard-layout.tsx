@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
+  Apple,
   Settings,
   LineChart,
   LogOut,
@@ -46,6 +47,11 @@ const navigation = [
     name: "Planes Alimenticios",
     href: "/dashboard/diets",
     icon: UtensilsCrossed,
+  },
+  {
+    name: "Catálogo de alimentos",
+    href: "/dashboard/catalog",
+    icon: Apple,
   },
   {
     name: "Historial de Comidas",

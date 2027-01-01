@@ -1,0 +1,155 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { Plus, Search } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { ManualFoodDialog } from "@/components/diets/manual-food-dialog"
+import { useAuth } from "@/lib/auth-context"
+import { api } from "@/lib/api"
+
+interface Food {
+  id: number
+  code: string
+  name: string
+  description: string | null
+  defaultUnit: string
+}
+
+interface Group { id: number; name: string; parentId?: number | null }
+interface Nutrient {
+  nutrientCode: string
+  nutrientUnit: string
+  amount: string
+  basisQuantity: string
+  basisUnit: string
+  sourceName: string
+}
+interface FoodDetails extends Food {
+  groups: Group[]
+  variants: { id: number; name: string; nutrients: Nutrient[] }[]
+}
+
+const nutrientLabels: Record<string, string> = {
+  energy_kcal: "Energía", protein_g: "Proteínas", carbohydrate_g: "Carbohidratos", fat_g: "Lípidos",
+}
+const PAGE_SIZE = 20
+
+export default function FoodCatalogPage() {
+  const { user, loading } = useAuth()
+  const router = useRouter()
+  const [search, setSearch] = useState("")
+  const [page, setPage] = useState(1)
+  const [foods, setFoods] = useState<Food[]>([])
+  const [groups, setGroups] = useState<Group[]>([])
+  const [total, setTotal] = useState(0)
+  const [busy, setBusy] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [selected, setSelected] = useState<Food | null>(null)
+  const [details, setDetails] = useState<FoodDetails | null>(null)
+  const [detailError, setDetailError] = useState<string | null>(null)
+  const [revision, setRevision] = useState(0)
+
+  useEffect(() => {
+    if (!loading && !user) router.push("/login")
+  }, [loading, user, router])
+
+  useEffect(() => {
+    if (!user) return
+    const controller = new AbortController()
+    void api.get<Group[]>("/food-groups", { signal: controller.signal })
+      .then(setGroups).catch(() => {})
+    return () => controller.abort()
+  }, [user])
+
+  useEffect(() => {
+    if (!user) return
+    const controller = new AbortController()
+    setBusy(true)
+    setError(null)
+    const timeout = window.setTimeout(() => {
+      const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })
+      if (search.trim()) params.set("search", search.trim())
+      void api.get<{ items: Food[]; total: number }>(`/foods?${params}`, { signal: controller.signal })
+        .then((result) => { setFoods(result.items); setTotal(result.total) })
+        .catch((cause: unknown) => {
+          if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No fue posible cargar el catálogo.")
+        })
+        .finally(() => { if (!controller.signal.aborted) setBusy(false) })
+    }, 250)
+    return () => { controller.abort(); window.clearTimeout(timeout) }
+  }, [user, search, page, revision])
+
+  useEffect(() => {
+    if (!selected) return
+    const controller = new AbortController()
+    setDetails(null)
+    setDetailError(null)
+    void api.get<FoodDetails>(`/foods/${selected.id}`, { signal: controller.signal })
+      .then(setDetails)
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted) setDetailError(cause instanceof Error ? cause.message : "No fue posible cargar el alimento.")
+      })
+    return () => controller.abort()
+  }, [selected])
+
+  if (loading || !user) return <p role="status">Cargando…</p>
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Catálogo de alimentos</h1>
+          <p className="mt-1 text-muted-foreground">Consulta y registra alimentos para usarlos en los planes.</p>
+        </div>
+        <Button onClick={() => setCreateOpen(true)}><Plus className="mr-2 size-4" />Nuevo alimento</Button>
+      </div>
+      <div className="relative">
+        <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input className="pl-9" aria-label="Buscar alimentos" placeholder="Buscar alimentos…" maxLength={200} value={search}
+          onChange={(event) => { setSearch(event.target.value); setPage(1) }} />
+      </div>
+      <div aria-live="polite" className="space-y-2">
+        {busy ? <p role="status" className="rounded-lg border p-6 text-muted-foreground">Cargando alimentos…</p>
+          : error ? <div className="space-y-2 rounded-lg border p-6"><p role="alert" className="text-destructive">{error}</p><Button variant="outline" onClick={() => setRevision((value) => value + 1)}>Reintentar</Button></div>
+          : foods.length === 0 ? <p className="rounded-lg border p-6 text-muted-foreground">No hay alimentos para mostrar. Puedes registrar uno nuevo.</p>
+          : foods.map((food) => (
+            <button key={food.id} type="button" className="block w-full rounded-lg border bg-card p-4 text-left hover:bg-accent focus-visible:outline focus-visible:outline-2" onClick={() => setSelected(food)}>
+              <span className="block font-medium">{food.name}</span>
+              {food.description && <span className="block text-sm text-muted-foreground">{food.description}</span>}
+            </button>
+          ))}
+      </div>
+      {!busy && !error && total > PAGE_SIZE && (
+        <div className="flex items-center gap-3">
+          <Button variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button>
+          <span className="text-sm">Página {page} de {Math.ceil(total / PAGE_SIZE)}</span>
+          <Button variant="outline" disabled={page * PAGE_SIZE >= total} onClick={() => setPage((value) => value + 1)}>Siguiente</Button>
+        </div>
+      )}
+      {createOpen && <ManualFoodDialog initialName={search.trim()} groups={groups} onClose={() => setCreateOpen(false)}
+        onCreated={(food) => { setCreateOpen(false); setSearch(food.name); setPage(1); setRevision((value) => value + 1) }} />}
+      <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSelected(null) }}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader><DialogTitle>{selected?.name}</DialogTitle><DialogDescription>Composición del alimento</DialogDescription></DialogHeader>
+          {detailError ? <p role="alert" className="text-destructive">{detailError}</p>
+            : !details ? <p role="status">Cargando composición…</p>
+            : <div className="space-y-4">
+              {details.groups.length > 0 && <p className="text-sm text-muted-foreground">{details.groups.map((group) => group.name).join(", ")}</p>}
+              {details.variants.map((variant) => <div key={variant.id} className="space-y-2">
+                <h2 className="font-semibold">{variant.name}</h2>
+                {variant.nutrients.length === 0 ? <p className="text-sm text-muted-foreground">Sin composición registrada.</p> : variant.nutrients.map((nutrient, index) => (
+                  <p key={`${nutrient.nutrientCode}-${nutrient.sourceName}-${index}`} className="text-sm">
+                    {nutrientLabels[nutrient.nutrientCode] ?? nutrient.nutrientCode} · {Number(nutrient.amount)} {nutrient.nutrientUnit} por {Number(nutrient.basisQuantity)} {nutrient.basisUnit} · {nutrient.sourceName}
+                  </p>
+                ))}
+              </div>)}
+            </div>}
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

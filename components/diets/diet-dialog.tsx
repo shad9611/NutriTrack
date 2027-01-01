@@ -78,6 +78,7 @@ interface FoodGroupCatalogItem {
   id: number
   code: string
   name: string
+  parentId?: number | null
 }
 
 interface FoodCatalogItem {
