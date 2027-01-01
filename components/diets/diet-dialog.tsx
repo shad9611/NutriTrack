@@ -35,6 +35,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
+import { ManualFoodDialog } from "@/components/diets/manual-food-dialog"
 import { api } from "@/lib/api"
 import { calculateNutritionPreview, type CatalogNutrient, type NutritionPreview, type PreviewNutrient } from "@/lib/diet-nutrition-preview"
 import type {
@@ -176,6 +177,7 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
   const [configLoading, setConfigLoading] = useState(false)
   const [configError, setConfigError] = useState<string | null>(null)
   const [foodMealIndex, setFoodMealIndex] = useState<number | null>(null)
+  const [manualFoodOpen, setManualFoodOpen] = useState(false)
   const [foodSearch, setFoodSearch] = useState("")
   const [foodGroup, setFoodGroup] = useState("all")
   const [foodGroups, setFoodGroups] = useState<FoodGroupCatalogItem[]>([])
@@ -1367,6 +1369,12 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                 </p>
               )}
             </div>
+            {!foodLoading && !foodError && foodResults.length === 0 && (
+              <Button type="button" variant="outline" onClick={() => setManualFoodOpen(true)}>
+                <Plus className="mr-2 size-4" />
+                Dar de alta alimento
+              </Button>
+            )}
             {selectedFood && (
               <div className="space-y-3 rounded-lg border p-4">
                 <div>
@@ -1491,6 +1499,20 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
           </div>
         </DialogContent>
       </Dialog>
+      {manualFoodOpen && (
+        <ManualFoodDialog
+          initialName={foodSearch.trim()}
+          groups={foodGroups}
+          onClose={() => setManualFoodOpen(false)}
+          onCreated={(food) => {
+            setManualFoodOpen(false)
+            setFoodGroup("all")
+            setFoodSearch(food.name)
+            void loadFoodDetails(food)
+            toast({ title: "Alimento creado" })
+          }}
+        />
+      )}
     </>
   )
 }
