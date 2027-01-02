@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ManualFoodDialog } from "@/components/diets/manual-food-dialog"
+import { SmaeFoodDialog } from "@/components/diets/smae-food-dialog"
 import { useAuth } from "@/lib/auth-context"
 import { api } from "@/lib/api"
 
@@ -48,6 +49,8 @@ export default function FoodCatalogPage() {
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
+  const [smaeOpen, setSmaeOpen] = useState(false)
+  const [manualName, setManualName] = useState("")
   const [selected, setSelected] = useState<Food | null>(null)
   const [details, setDetails] = useState<FoodDetails | null>(null)
   const [detailError, setDetailError] = useState<string | null>(null)
@@ -105,7 +108,10 @@ export default function FoodCatalogPage() {
           <h1 className="text-3xl font-bold tracking-tight">Catálogo de alimentos</h1>
           <p className="mt-1 text-muted-foreground">Consulta y registra alimentos para usarlos en los planes.</p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}><Plus className="mr-2 size-4" />Nuevo alimento</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setSmaeOpen(true)}>Buscar en SMAE</Button>
+          <Button onClick={() => { setManualName(search.trim()); setCreateOpen(true) }}><Plus className="mr-2 size-4" />Nuevo alimento</Button>
+        </div>
       </div>
       <div className="relative">
         <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -130,8 +136,11 @@ export default function FoodCatalogPage() {
           <Button variant="outline" disabled={page * PAGE_SIZE >= total} onClick={() => setPage((value) => value + 1)}>Siguiente</Button>
         </div>
       )}
-      {createOpen && <ManualFoodDialog initialName={search.trim()} groups={groups} onClose={() => setCreateOpen(false)}
+      {createOpen && <ManualFoodDialog initialName={manualName} groups={groups} onClose={() => setCreateOpen(false)}
         onCreated={(food) => { setCreateOpen(false); setSearch(food.name); setPage(1); setRevision((value) => value + 1) }} />}
+      {smaeOpen && <SmaeFoodDialog initialQuery={search} groups={groups} onClose={() => setSmaeOpen(false)}
+        onManual={(name) => { setSmaeOpen(false); setManualName(name); setCreateOpen(true) }}
+        onImported={(food) => { setSmaeOpen(false); setSearch(food.name); setPage(1); setRevision((value) => value + 1) }} />}
       <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSelected(null) }}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>{selected?.name}</DialogTitle><DialogDescription>Composición del alimento</DialogDescription></DialogHeader>
