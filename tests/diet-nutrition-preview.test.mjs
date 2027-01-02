@@ -23,3 +23,10 @@ test("does not invent totals for missing, ambiguous or incompatible data", () =>
   assert.equal(calculateNutritionPreview([{ ...item, nutrients: [nutrient(80, 100, "ml")] }]).energy_kcal, null)
   assert.equal(calculateNutritionPreview([item], true).energy_kcal, null)
 })
+
+test("uses the recorded gram equivalent for a portion", () => {
+  const result = calculateNutritionPreview([
+    { quantity: "2", quantityGrams: "150", unit: "portion", nutrients: [nutrient(80)] },
+  ])
+  assert.equal(result.energy_kcal, 120)
+})

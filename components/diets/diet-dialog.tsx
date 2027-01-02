@@ -68,6 +68,8 @@ interface FoodItemDraft {
   variantName: string
   groupName: string
   quantity: string
+  quantityGrams?: string
+  gramsPerUnit?: number
   unit: "g" | "portion" | "exchange"
   foodPortionId?: number
   exchangeItemId?: number
@@ -94,6 +96,9 @@ interface FoodVariantCatalogItem {
   id: number
   name: string
   preparation: string | null
+  preparationInstructions?: string | null
+  edibleState?: string | null
+  portions?: { id: number; name: string; gramsEquivalent: string }[]
   nutrients?: CatalogNutrient[]
 }
 
@@ -116,6 +121,7 @@ interface DietEditorResponse {
       foodName: string
       foodVariantName: string
       quantity: string
+      quantityGrams?: string
       unit: string
       foodPortionId: number | null
       exchangeItemId: number | null
@@ -193,6 +199,7 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
   const [selectedVariantId, setSelectedVariantId] = useState("")
   const [selectedNutritionSourceId, setSelectedNutritionSourceId] = useState("")
   const [selectedQuantity, setSelectedQuantity] = useState("100")
+  const [selectedPortion, setSelectedPortion] = useState("grams")
   const [editorLoading, setEditorLoading] = useState(false)
   const [editorError, setEditorError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -307,6 +314,10 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
               variantName: item.foodVariantName,
               groupName: item.foodGroups.map((group) => group.name).join(", "),
               quantity: String(item.quantity),
+              ...(item.quantityGrams ? {
+                quantityGrams: String(item.quantityGrams),
+                ...(Number(item.quantity) > 0 ? { gramsPerUnit: Number(item.quantityGrams) / Number(item.quantity) } : {}),
+              } : {}),
               unit:
                 item.unit === "portion" || item.unit === "exchange"
                   ? item.unit
@@ -380,8 +391,9 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
     const sourceIds = [
       ...new Set((variant?.nutrients ?? []).map((nutrient) => nutrient.sourceId)),
     ]
+    const manualSource = variant?.nutrients?.find((nutrient) => nutrient.sourceCode === "manual")?.sourceId
     setSelectedNutritionSourceId((current) =>
-      sourceIds.includes(Number(current)) ? current : String(sourceIds[0] ?? ""),
+      sourceIds.includes(Number(current)) ? current : String(manualSource ?? sourceIds[0] ?? ""),
     )
   }, [selectedFood, selectedVariantId])
 
@@ -446,6 +458,7 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
     setFoodError(null)
     setSelectedFood(null)
     setSelectedVariantId("")
+    setSelectedPortion("grams")
     try {
       const details = await api.get<FoodDetails>(`/foods/${food.id}`)
       setSelectedFood(details)
@@ -467,9 +480,11 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
       (item) => String(item.id) === selectedVariantId,
     )
     const quantity = Number(selectedQuantity)
+    const portion = variant?.portions?.find((item) => String(item.id) === selectedPortion)
     if (
       !variant ||
       !variant.nutrients?.length ||
+      (selectedPortion !== "grams" && !portion) ||
       !Number.isFinite(quantity) ||
       quantity <= 0
     ) {
@@ -491,7 +506,8 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                   variantName: variant.name,
                   groupName,
                   quantity: String(quantity),
-                  unit: "g",
+                  unit: portion ? "portion" : "g",
+                  ...(portion ? { foodPortionId: portion.id, gramsPerUnit: Number(portion.gramsEquivalent), quantityGrams: String(quantity * Number(portion.gramsEquivalent)) } : {}),
                   nutrients: variant.nutrients,
                   ...(selectedNutritionSourceId
                     ? { nutritionSourceId: Number(selectedNutritionSourceId) }
@@ -505,6 +521,7 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
     setFoodMealIndex(null)
     setSelectedFood(null)
     setSelectedQuantity("100")
+    setSelectedPortion("grams")
     setSelectedVariantId("")
   }
 
@@ -999,7 +1016,13 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                                           updateMeal(index, {
                                             items: meal.items.map((current, currentIndex) =>
                                               currentIndex === itemIndex
-                                                ? { ...current, quantity: event.target.value }
+                                                ? {
+                                                    ...current,
+                                                    quantity: event.target.value,
+                                                    ...(current.unit !== "g" && current.gramsPerUnit
+                                                      ? { quantityGrams: String(current.gramsPerUnit * Number(event.target.value)) }
+                                                      : {}),
+                                                  }
                                                 : current,
                                             ),
                                           })
@@ -1396,7 +1419,7 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                     <Label htmlFor="selected-food-variant">Variante</Label>
                     <Select
                       value={selectedVariantId}
-                      onValueChange={setSelectedVariantId}
+                      onValueChange={(value) => { setSelectedVariantId(value); setSelectedPortion("grams") }}
                     >
                       <SelectTrigger id="selected-food-variant">
                         <SelectValue placeholder="Seleccionar variante" />
@@ -1422,9 +1445,15 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                         value={selectedQuantity}
                         onChange={(event) => setSelectedQuantity(event.target.value)}
                       />
-                      <span className="flex h-10 items-center rounded-md border px-3 text-sm text-muted-foreground">
-                        g
-                      </span>
+                      <Select value={selectedPortion} onValueChange={setSelectedPortion}>
+                        <SelectTrigger aria-label="Unidad de cantidad" className="w-32"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="grams">Gramos</SelectItem>
+                          {selectedFood.variants.find((item) => String(item.id) === selectedVariantId)?.portions?.map((portion) => (
+                            <SelectItem key={portion.id} value={String(portion.id)}>{portion.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                   {new Set(
@@ -1464,6 +1493,9 @@ function StructuredDietDialog({ open, onOpenChange, editingDiet, onUseLegacy }: 
                     </div>
                   )}
                 </div>
+                {selectedFood.variants.find((item) => String(item.id) === selectedVariantId)?.preparationInstructions && (
+                  <p className="whitespace-pre-wrap text-sm text-muted-foreground">{selectedFood.variants.find((item) => String(item.id) === selectedVariantId)?.preparationInstructions}</p>
+                )}
                 {!selectedFood.variants.length && (
                   <p role="alert" className="text-sm text-destructive">
                     Este alimento no tiene variantes disponibles para agregarlo al plan.

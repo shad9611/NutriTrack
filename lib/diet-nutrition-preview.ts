@@ -11,6 +11,7 @@ export interface CatalogNutrient {
 
 export interface PreviewItem {
   quantity: string
+  quantityGrams?: string
   unit: "g" | "portion" | "exchange"
   nutritionSourceId?: number
   nutrients?: CatalogNutrient[]
@@ -43,7 +44,7 @@ export function calculateNutritionPreview(
     let total = 0
     let complete = true
     for (const item of items) {
-      const quantity = Number(item.quantity)
+      const quantity = Number(item.unit === "g" ? item.quantity : item.quantityGrams)
       const sources = new Set(item.nutrients?.map((value) => value.sourceId))
       const sourceId = item.nutritionSourceId ?? (sources.size === 1 ? [...sources][0] : undefined)
       const matches = item.nutrients?.filter((value) =>
@@ -54,7 +55,7 @@ export function calculateNutritionPreview(
       const factor = massFactors[value?.basisUnit?.toLowerCase() ?? ""]
       const basis = Number(value?.basisQuantity)
       const amount = Number(value?.amount)
-      if (item.unit !== "g" || !Number.isFinite(quantity) || quantity <= 0 ||
+      if (!Number.isFinite(quantity) || quantity <= 0 ||
         matches.length !== 1 || !factor || !Number.isFinite(basis) || basis <= 0 ||
         value?.amount == null || !Number.isFinite(amount) || amount < 0) {
         complete = false

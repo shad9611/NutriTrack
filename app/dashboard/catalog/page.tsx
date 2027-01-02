@@ -2,36 +2,16 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Plus, Search } from "lucide-react"
+import { Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { ManualFoodDialog } from "@/components/diets/manual-food-dialog"
 import { SmaeFoodDialog } from "@/components/diets/smae-food-dialog"
 import { useAuth } from "@/lib/auth-context"
 import { api } from "@/lib/api"
-
-interface Food {
-  id: number
-  code: string
-  name: string
-  description: string | null
-  defaultUnit: string
-}
-
-interface Group { id: number; name: string; parentId?: number | null }
-interface Nutrient {
-  nutrientCode: string
-  nutrientUnit: string
-  amount: string
-  basisQuantity: string
-  basisUnit: string
-  sourceName: string
-}
-interface FoodDetails extends Food {
-  groups: Group[]
-  variants: { id: number; name: string; nutrients: Nutrient[] }[]
-}
+import type { CatalogFood as Food, CatalogFoodDetails as FoodDetails, CatalogGroup as Group } from "@/lib/food-catalog"
 
 const nutrientLabels: Record<string, string> = {
   energy_kcal: "Energía", protein_g: "Proteínas", carbohydrate_g: "Carbohidratos", fat_g: "Lípidos",
@@ -53,6 +33,10 @@ export default function FoodCatalogPage() {
   const [manualName, setManualName] = useState("")
   const [selected, setSelected] = useState<Food | null>(null)
   const [details, setDetails] = useState<FoodDetails | null>(null)
+  const [editing, setEditing] = useState<FoodDetails | null>(null)
+  const [deleting, setDeleting] = useState<FoodDetails | null>(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [detailError, setDetailError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
 
@@ -101,6 +85,17 @@ export default function FoodCatalogPage() {
 
   if (loading || !user) return <p role="status">Cargando…</p>
 
+  const removeFood = async () => {
+    if (!deleting) return
+    setDeleteBusy(true); setDeleteError(null)
+    try {
+      await api.delete(`/foods/${deleting.id}`)
+      setDeleting(null); setPage(1); setRevision((value) => value + 1)
+    } catch (cause) {
+      setDeleteError(cause instanceof Error ? cause.message : "No fue posible eliminar el alimento.")
+    } finally { setDeleteBusy(false) }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -141,6 +136,10 @@ export default function FoodCatalogPage() {
       {smaeOpen && <SmaeFoodDialog initialQuery={search} groups={groups} onClose={() => setSmaeOpen(false)}
         onManual={(name) => { setSmaeOpen(false); setManualName(name); setCreateOpen(true) }}
         onImported={(food) => { setSmaeOpen(false); setSearch(food.name); setPage(1); setRevision((value) => value + 1) }} />}
+      {editing && <ManualFoodDialog initialName={editing.name} initialFood={editing} groups={groups}
+        onClose={() => setEditing(null)} onCreated={(food) => {
+          setEditing(null); setSearch(food.name); setPage(1); setRevision((value) => value + 1)
+        }} />}
       <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSelected(null) }}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>{selected?.name}</DialogTitle><DialogDescription>Composición del alimento</DialogDescription></DialogHeader>
@@ -148,17 +147,37 @@ export default function FoodCatalogPage() {
             : !details ? <p role="status">Cargando composición…</p>
             : <div className="space-y-4">
               {details.groups.length > 0 && <p className="text-sm text-muted-foreground">{details.groups.map((group) => group.name).join(", ")}</p>}
+              <p className="text-sm font-medium">{details.foodType === "prepared" ? "Comida preparada" : "Alimento o ingrediente"}</p>
+              {details.description && <p className="text-sm">{details.description}</p>}
+              {details.specifications && <div><h2 className="font-semibold">Especificaciones</h2><p className="whitespace-pre-wrap text-sm">{details.specifications}</p></div>}
               {details.variants.map((variant) => <div key={variant.id} className="space-y-2">
                 <h2 className="font-semibold">{variant.name}</h2>
+                {variant.preparation && <p className="text-sm">Método · {variant.preparation}</p>}
+                {variant.edibleState && <p className="text-sm">Estado · {variant.edibleState}</p>}
+                {variant.preparationInstructions && <div><h3 className="font-medium">Modo de preparación</h3><p className="whitespace-pre-wrap text-sm">{variant.preparationInstructions}</p></div>}
+                {variant.portions.map((portion) => <p key={portion.id} className="text-sm text-muted-foreground">{portion.name} · {Number(portion.gramsEquivalent)} g</p>)}
                 {variant.nutrients.length === 0 ? <p className="text-sm text-muted-foreground">Sin composición registrada.</p> : variant.nutrients.map((nutrient, index) => (
                   <p key={`${nutrient.nutrientCode}-${nutrient.sourceName}-${index}`} className="text-sm">
                     {nutrientLabels[nutrient.nutrientCode] ?? nutrient.nutrientCode} · {Number(nutrient.amount)} {nutrient.nutrientUnit} por {Number(nutrient.basisQuantity)} {nutrient.basisUnit} · {nutrient.sourceName}
                   </p>
                 ))}
               </div>)}
+              <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                <Button variant="outline" onClick={() => { setEditing(details); setSelected(null) }}><Pencil className="mr-2 size-4" />Editar</Button>
+                <Button variant="destructive" onClick={() => { setDeleting(details); setDeleteError(null); setSelected(null) }}><Trash2 className="mr-2 size-4" />Eliminar</Button>
+              </div>
             </div>}
         </DialogContent>
       </Dialog>
+      <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => { if (!open && !deleteBusy) setDeleting(null) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader><AlertDialogTitle>¿Eliminar {deleting?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>El alimento dejará de aparecer en el catálogo. Si está vinculado a un plan, se conservará.</AlertDialogDescription></AlertDialogHeader>
+          {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
+          <AlertDialogFooter><AlertDialogCancel disabled={deleteBusy}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction disabled={deleteBusy} onClick={(event) => { event.preventDefault(); void removeFood() }}>{deleteBusy ? "Eliminando…" : "Eliminar alimento"}</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
